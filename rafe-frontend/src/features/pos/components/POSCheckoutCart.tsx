@@ -274,7 +274,7 @@ export function POSCheckoutCart({
                 <div className="flex min-h-full w-full flex-col gap-1">
                   {cartItems.map((item) => (
                 <article
-                  className="flex min-w-0 items-start gap-2 rounded-md bg-muted p-1"
+                  className="group relative flex min-w-0 items-start gap-2 rounded-md bg-muted p-1 hover:z-10"
                   key={item.id}
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-border">
@@ -380,6 +380,11 @@ export function POSCheckoutCart({
                       <POSProductActionsPopover item={item} />
                     </div>
                   </div>
+                  {item.note && (
+                    <span className="absolute left-0 top-full z-10 hidden max-w-full break-words rounded-md border border-border bg-background p-2 text-[0.625rem] leading-[0.75rem] text-secondary-foreground shadow-sm group-hover:block">
+                      {item.note}
+                    </span>
+                  )}
                 </article>
                   ))}
                 </div>

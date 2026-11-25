@@ -1,9 +1,16 @@
 # AGENTS.md — Rafe Frontend
 
-Este ficheiro define apenas **comportamento do agente**. Regras de sistema (arquitectura de código, cores, tipografia, espaçamento, layout) vivem noutros ficheiros, e devem ser consultadas conforme a tarefa:
-- Arquitectura de código, componentes, estado: `skill-arquitetura.md`
-- Identidade visual, cores, tipografia, espaçamento, layout, animações: `.agents/skills/arquitetura/SKILL.md`
-- Em qualquer tarefa que toque em UI (componentes visuais, espaçamento, tamanhos, cores, layout, Sheet/Drawer/Modal), é obrigatório ler `.agents/skills/identidade-visual/SKILL.md` antes de escrever código. Nunca uses `px` fora da moldura definida nessa skill.
+Este ficheiro define apenas **comportamento do agente**. As regras do sistema vivem em skills dentro de `.agents/skills/`. Antes de escrever código, identifica o tipo de tarefa e lê a skill correspondente. Se a tarefa tocar em mais de uma área, lê todas as que se aplicam.
+
+| Tipo de tarefa | Skill obrigatória |
+|---|---|
+| Criar ou alterar componentes, estrutura de pastas, estado, fetching de dados | `.agents/skills/arquitetura/SKILL.md` |
+| Qualquer UI: cores, tipografia, espaçamento, tamanhos, layout, animações, Sheet/Drawer/Modal | `.agents/skills/identidade-visual/SKILL.md` |
+| Toda e qualquer tarefa | `.agents/skills/fluxo-de-trabalho/SKILL.md` |
+
+Nunca uses `px` fora da moldura definida na skill de identidade visual.
+Se uma skill não existir ou não abrir, para e avisa-me. Não adivinhes as regras.
+
 ## Regras que valem para TODA a tarefa
 - Antes de qualquer tarefa, ler `.agents/skills/fluxo-de-trabalho/SKILL.md`.
   Resumo: nunca rodar dev/build nem verificar a interface por browser ou

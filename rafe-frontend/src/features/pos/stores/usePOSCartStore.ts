@@ -14,6 +14,8 @@ export interface POSCartItem {
   name: string
   quantity: string
   unitPrice: string
+  note: string
+  offerQuantity: number | null
   availableQuantity: number | null
   discount: POSDiscount | null
 }
@@ -41,6 +43,8 @@ interface POSCartStore {
   applyKeypadInput: (key: string) => POSCartQuantityError | null
   setPaymentAmount: (method: string, amount: string) => void
   setItemDiscount: (id: string, discount: POSDiscount | null) => void
+  setItemNote: (id: string, note: string) => void
+  setItemOfferQuantity: (id: string, quantity: number | null) => void
   removePaymentAmount: (method: string) => void
   setDiscount: (discount: POSDiscount | null) => void
   updateQuantity: (id: string, quantity: string) => POSCartQuantityError | null
@@ -136,6 +140,8 @@ export const usePOSCartStore = create<POSCartStore>((set) => ({
           name: product.name,
           quantity: '1',
           unitPrice: formattedInitialPrice,
+          note: '',
+          offerQuantity: null,
           availableQuantity: product.availableQuantity,
           discount: null,
         },
@@ -170,6 +176,18 @@ export const usePOSCartStore = create<POSCartStore>((set) => ({
         discount: normalizeDiscountForItems(items, state.discount),
       }
     }),
+  setItemNote: (id, note) =>
+    set((state) => ({
+      items: state.items.map((item) =>
+        item.id === id ? { ...item, note } : item,
+      ),
+    })),
+  setItemOfferQuantity: (id, offerQuantity) =>
+    set((state) => ({
+      items: state.items.map((item) =>
+        item.id === id ? { ...item, offerQuantity } : item,
+      ),
+    })),
   removePaymentAmount: (method) =>
     set((state) => {
       const paymentAmounts = { ...state.paymentAmounts }
