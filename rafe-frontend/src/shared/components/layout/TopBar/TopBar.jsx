@@ -3,7 +3,7 @@ import { MessageCircle, BellDot } from 'lucide-react'
 
 export function TopBar() {
   return (
-    <header className="flex h-[60px] items-center justify-between border-b border-[#E2E2E2] bg-white px-6 shrink-0">
+    <header className="flex h-[3.75rem] items-center justify-between border-b border-[#E2E2E2] bg-white px-6 shrink-0">
       {/* Left side: Sidebar Trigger */}
       <div className="flex items-center gap-3">
         <SidebarTrigger className="h-9 w-9 text-black hover:bg-[#e4e4e7]/60 active:bg-[#e4e4e7] transition-all duration-300" />

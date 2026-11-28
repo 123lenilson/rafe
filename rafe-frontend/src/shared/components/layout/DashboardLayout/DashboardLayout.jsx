@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom'
 import { SidebarProvider } from '@/shared/components/ui/sidebar'
 import { AppSidebar } from '@/shared/components/layout/Sidebar/Sidebar'
 import { TopBar } from '@/shared/components/layout/TopBar/TopBar'
+import { PageContainer } from '@/shared/components/layout/PageContainer'
 import ClickSpark from '@/shared/components/ClickSpark'
 
 export function DashboardLayout() {
@@ -10,7 +11,7 @@ export function DashboardLayout() {
       <SidebarProvider 
         className="bg-[#F5F5F5] h-screen overflow-hidden text-black"
         style={{ 
-          "--sidebar-width": "230px",
+          "--sidebar-width": "14.375rem",
           "--sidebar": "#F5F5F5",
           "--sidebar-border": "transparent"
         }}
@@ -25,11 +26,11 @@ export function DashboardLayout() {
             <TopBar />
             
             {/* Área de conteúdo rolável */}
-            <div className="flex-1 p-6 overflow-y-auto">
-              <div className="w-full max-w-[1200px] mx-auto">
+            <div className="flex-1 py-6 overflow-y-auto">
+              <PageContainer>
                 {/* Outlet renderiza os subcomponentes de rota */}
                 <Outlet />
-              </div>
+              </PageContainer>
             </div>
           </main>
         </div>

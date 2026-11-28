@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Check, FileText, Home, ShoppingCart } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Check, FilePenLine, FileText, Home, ShoppingCart } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/shared/components/ui/button'
 import { Textarea } from '@/shared/components/ui/textarea'
@@ -219,6 +219,23 @@ export function POSInvoiceObservationPopover({
   isOpen,
   onOpenChange,
 }: POSSummaryPopoverProps) {
+  const [draftObservation, setDraftObservation] = useState('')
+  const [observation, setObservation] = useState('')
+  const [labelWidth, setLabelWidth] = useState<number>()
+  const labelRef = useRef<HTMLParagraphElement>(null)
+
+  useLayoutEffect(() => {
+    const label = labelRef.current
+    if (!label) return
+
+    const updateLabelWidth = () => setLabelWidth(label.getBoundingClientRect().width)
+    updateLabelWidth()
+
+    const resizeObserver = new ResizeObserver(updateLabelWidth)
+    resizeObserver.observe(label)
+    return () => resizeObserver.disconnect()
+  }, [])
+
   return (
     <Popover onOpenChange={onOpenChange} open={isOpen}>
       <PopoverTrigger asChild>
@@ -227,7 +244,29 @@ export function POSInvoiceObservationPopover({
           className={className}
           type="button"
         >
-          <p className="font-medium text-foreground text-[0.6875rem] leading-[0.75rem]">
+          <p
+            className="inline-flex items-center gap-1 overflow-hidden font-medium text-foreground text-[0.6875rem] leading-[0.75rem]"
+            style={labelWidth === undefined ? undefined : { width: labelWidth }}
+          >
+            <FilePenLine aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
+            <span className="relative min-w-0 flex-1 overflow-hidden whitespace-nowrap">
+              {observation || 'Sem observação'}
+              {observation && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-3"
+                  style={{
+                    background: `linear-gradient(to right, transparent, ${isOpen ? 'var(--muted)' : 'var(--background)'})`,
+                    boxShadow: `-0.125rem 0 0.25rem ${isOpen ? 'var(--muted)' : 'var(--background)'}`,
+                  }}
+                />
+              )}
+            </span>
+          </p>
+          <p
+            className="text-muted-foreground text-[0.625rem] leading-[0.75rem]"
+            ref={labelRef}
+          >
             Observação na factura
           </p>
         </button>
@@ -249,8 +288,17 @@ export function POSInvoiceObservationPopover({
           <Textarea
             className="min-h-24 rounded-md border-border bg-background text-xs leading-4 focus-visible:border-foreground focus-visible:ring-0 md:text-xs"
             id="invoice-observation"
+            onChange={(event) => setDraftObservation(event.target.value)}
+            value={draftObservation}
           />
-          <Button className="self-end" type="button">
+          <Button
+            className="self-end"
+            onClick={() => {
+              setObservation(draftObservation.trim())
+              onOpenChange(false)
+            }}
+            type="button"
+          >
             Adicionar observação
           </Button>
         </div>

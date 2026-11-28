@@ -15,7 +15,7 @@ interface CompanySettingsDrawerProps {
 export function CompanySettingsDrawer({ open, onOpenChange }: CompanySettingsDrawerProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="bg-white border border-zinc-200 p-6 flex flex-col gap-6 w-[320px] sm:w-[350px]">
+      <SheetContent side="right" className="bg-white border border-zinc-200 p-6 flex flex-col gap-6 w-[20rem] sm:w-[21.875rem]">
         <SheetHeader className="p-0 border-b border-zinc-100 pb-4">
           <SheetTitle className="text-black font-extrabold text-xl tracking-tight">Rafe Ecosystem</SheetTitle>
           <SheetDescription className="text-zinc-400 mt-1">

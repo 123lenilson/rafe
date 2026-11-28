@@ -49,7 +49,7 @@ interface POSSummaryNavigationProps {
 }
 
 const buttonClassName =
-  'min-w-0 cursor-pointer rounded-md px-2 py-1 text-left focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2'
+  'min-w-0 rounded-md px-2 py-1 text-left focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2'
 export function POSSummaryNavigation({
   selectedLink,
   selectedCustomer,
@@ -68,6 +68,7 @@ export function POSSummaryNavigation({
   const maximumDiscountInCents = calculateMaximumDiscountInCents(
     totalIliquidoInCents,
   )
+  const isDiscountDisabled = totalIliquidoInCents === 0
   useEffect(() => {
     const previous = previousDiscountState.current
     const currentDiscountValue = discount?.type === 'money'
@@ -98,12 +99,12 @@ export function POSSummaryNavigation({
   }, [onSelectLink, selectedLink, totalIliquidoInCents])
 
   function getButtonClassName(link: POSSummaryLink) {
-    const isDisabled = link === 'discount' && totalIliquidoInCents === 0
+    const isDisabled = link === 'discount' && isDiscountDisabled
     const stateClassName = isDisabled
       ? 'cursor-not-allowed text-muted-foreground'
       : selectedLink === link
-        ? 'bg-muted'
-        : 'bg-transparent hover:bg-muted'
+        ? 'cursor-pointer bg-muted'
+        : 'cursor-pointer bg-transparent hover:bg-muted'
     return `${buttonClassName} ${stateClassName}`
   }
 
@@ -167,10 +168,12 @@ export function POSSummaryNavigation({
           <button
             aria-pressed={selectedLink === 'discount'}
             className={getButtonClassName('discount')}
-            disabled={totalIliquidoInCents === 0}
+            disabled={isDiscountDisabled}
             type="button"
           >
-            <p className="inline-flex items-center gap-1 font-medium text-foreground text-[0.6875rem] leading-[0.75rem]">
+            <p
+              className={`inline-flex items-center gap-1 font-medium text-[0.6875rem] leading-[0.75rem] ${isDiscountDisabled ? 'text-muted-foreground' : 'text-foreground'}`}
+            >
               <BadgePercent aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
               0% de desc.
             </p>
