@@ -40,6 +40,7 @@ interface POSTab {
 }
 
 const MAX_POS_TABS = 15
+const MAX_POS_CONTENT_WIDTH = 'max-w-[125rem]'
 
 export function POSLayout() {
   const cartItems = usePOSCartStore((state) => state.items)
@@ -290,7 +291,7 @@ export function POSLayout() {
           className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-md border-x border-b border-background bg-background"
           value={String(tab.id)}
         >
-          <div className="w-full shrink-0">
+          <div className={`mx-auto w-full shrink-0 ${MAX_POS_CONTENT_WIDTH}`}>
             <POSSummaryNavigation
               onSelectCustomer={setSelectedCustomer}
               onOpenCashRegister={() => setIsCashRegisterDrawerOpen(true)}
@@ -301,78 +302,80 @@ export function POSLayout() {
               totalIliquidoInCents={cartSummary.iliquidoBeforeDiscountInCents}
             />
           </div>
-          <div
-            aria-label="Conteúdo principal do POS"
-            className="grid min-h-0 w-full flex-1 grid-cols-[53fr_47fr] rounded-t-2xl bg-muted p-2"
-          >
-            <div className="flex min-h-0 min-w-0 flex-col gap-2 rounded-t-2xl bg-background p-2">
-              <div className="w-full shrink-0">
-                <InputGroup className="h-9 rounded-full border-border bg-background">
-                  <InputGroupInput
-                    aria-label="Pesquisar produto"
-                    className="h-full text-xs placeholder:text-muted-foreground"
-                    id="pos-product-search"
-                    onChange={(event) => setProductSearchTerm(event.target.value)}
-                    placeholder="Pesquisa Produto"
-                    type="search"
-                    value={productSearchTerm}
+          <div className="flex min-h-0 w-full flex-1 rounded-t-2xl bg-muted">
+            <div
+              aria-label="Conteúdo principal do POS"
+              className={`mx-auto grid min-h-0 w-full flex-1 grid-cols-[53fr_47fr] p-2 ${MAX_POS_CONTENT_WIDTH}`}
+            >
+              <div className="flex min-h-0 min-w-0 flex-col gap-2 rounded-t-2xl bg-background p-2">
+                <div className="w-full shrink-0">
+                  <InputGroup className="h-9 rounded-full border-border bg-background">
+                    <InputGroupInput
+                      aria-label="Pesquisar produto"
+                      className="h-full text-xs placeholder:text-muted-foreground"
+                      id="pos-product-search"
+                      onChange={(event) => setProductSearchTerm(event.target.value)}
+                      placeholder="Pesquisa Produto"
+                      type="search"
+                      value={productSearchTerm}
+                    />
+                    <RippleButton
+                      aria-label="Pesquisar produto"
+                      className="inline-flex h-full shrink-0 cursor-pointer items-center justify-center rounded-r-full border-0 bg-muted pl-4 pr-3 text-secondary-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 active:outline-2 active:outline-secondary-foreground active:shadow-sm"
+                      duration="250ms"
+                      rippleColor="#575757"
+                      type="button"
+                    >
+                      <Search aria-hidden="true" size="1rem" strokeWidth={1.75} />
+                    </RippleButton>
+                  </InputGroup>
+                  <POSProductCategories
+                    onSelectCategory={setSelectedProductCategory}
+                    selectedCategory={selectedProductCategory}
                   />
-                  <RippleButton
-                    aria-label="Pesquisar produto"
-                    className="inline-flex h-full shrink-0 cursor-pointer items-center justify-center rounded-r-full border-0 bg-muted pl-4 pr-3 text-secondary-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 active:outline-2 active:outline-secondary-foreground active:shadow-sm"
-                    duration="250ms"
-                    rippleColor="#575757"
-                    type="button"
-                  >
-                    <Search aria-hidden="true" size="1rem" strokeWidth={1.75} />
-                  </RippleButton>
-                </InputGroup>
-                <POSProductCategories
-                  onSelectCategory={setSelectedProductCategory}
+                </div>
+                <POSProductGrid
+                  searchTerm={productSearchTerm}
                   selectedCategory={selectedProductCategory}
                 />
               </div>
-              <POSProductGrid
-                searchTerm={productSearchTerm}
-                selectedCategory={selectedProductCategory}
-              />
-            </div>
-            <div className="flex min-h-0 min-w-0 flex-col gap-2 bg-muted px-2 pt-0">
-              <div
-                className="grid min-h-0 min-w-0 flex-1 gap-2"
-                style={{ gridTemplateColumns: '60fr 40fr' }}
-              >
-                <div className="min-h-0 min-w-0 rounded-t-2xl bg-border px-2 pt-1">
-                  <POSCheckoutCart
-                    onEditDiscount={() => {
-                      setDiscountEditRequest((request) => request + 1)
-                      setSelectedSummaryLink('discount')
-                    }}
-                    selectedCustomer={selectedCustomer}
-                  />
-                </div>
-                <div className="min-h-0 min-w-0 rounded-t-2xl bg-border px-2 pt-1">
-                  <POSPaymentMethods
-                    formatDisplayValue={cashRegister.formatDisplayValue}
-                    totalAPagarInCents={cartSummary.totalAPagarInCents}
-                  />
-                </div>
-              </div>
-              <div className="w-full">
-                <button
-                  className="group grid h-11 w-full grid-cols-[60fr_40fr] items-center rounded-sm bg-primary text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-primary/80"
-                  disabled={!canPay}
-                  type="button"
+              <div className="flex min-h-0 min-w-0 flex-col gap-2 bg-muted px-2 pt-0">
+                <div
+                  className="grid min-h-0 min-w-0 flex-1 gap-2"
+                  style={{ gridTemplateColumns: '60fr 40fr' }}
                 >
-                  <div className="flex items-center justify-between px-4">
-                    <span className="text-[0.8125rem] font-normal leading-[1.125rem] text-primary-foreground/70">Total a pagar:</span>
-                    <span className="text-[1.0625rem] font-semibold leading-6">{cartSummary.totalAPagarFormatted}</span>
+                  <div className="min-h-0 min-w-0 rounded-t-2xl bg-border px-2 pt-1">
+                    <POSCheckoutCart
+                      onEditDiscount={() => {
+                        setDiscountEditRequest((request) => request + 1)
+                        setSelectedSummaryLink('discount')
+                      }}
+                      selectedCustomer={selectedCustomer}
+                    />
                   </div>
-                  <div className="flex items-center justify-end gap-1 px-4">
-                    <span className="group-disabled:text-muted-foreground">Pagar</span>
-                    <ArrowRight aria-hidden="true" className="group-disabled:text-muted-foreground" size="1.125rem" strokeWidth={1.75} />
+                  <div className="min-h-0 min-w-0 rounded-t-2xl bg-border px-2 pt-1">
+                    <POSPaymentMethods
+                      formatDisplayValue={cashRegister.formatDisplayValue}
+                      totalAPagarInCents={cartSummary.totalAPagarInCents}
+                    />
                   </div>
-                </button>
+                </div>
+                <div className="w-full">
+                  <button
+                    className="group grid h-11 w-full grid-cols-[60fr_40fr] items-center rounded-sm bg-primary text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-primary/80"
+                    disabled={!canPay}
+                    type="button"
+                  >
+                    <div className="flex items-center justify-between px-4">
+                      <span className="text-[0.8125rem] font-normal leading-[1.125rem] text-primary-foreground/70">Total a pagar:</span>
+                      <span className="text-[1.0625rem] font-semibold leading-6">{cartSummary.totalAPagarFormatted}</span>
+                    </div>
+                    <div className="flex items-center justify-end gap-1 px-4">
+                      <span className="group-disabled:text-muted-foreground">Pagar</span>
+                      <ArrowRight aria-hidden="true" className="group-disabled:text-muted-foreground" size="1.125rem" strokeWidth={1.75} />
+                    </div>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

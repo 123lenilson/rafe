@@ -19,10 +19,10 @@ import {
 } from '@/features/pos/components/POSCustomerSelector'
 import { POSDiscountEditor } from '@/features/pos/components/POSDiscountEditor'
 import {
-  POSActivePagePopover,
   POSInvoiceFormatPopover,
   POSInvoiceObservationPopover,
 } from '@/features/pos/components/POSSummaryNavigationPopovers'
+import { POSActivePagePopover } from '@/features/pos/components/POSActivePagePopover'
 import { usePOSCartStore } from '@/features/pos/stores/usePOSCartStore'
 import {
   calculateMaximumDiscountInCents,

@@ -121,20 +121,20 @@ export const usePOSCartStore = create<POSCartStore>((set) => ({
           quantity: formatQuantity(currentQuantity + 1),
           availableQuantity,
         }
-        const otherItems = state.items.filter((item) => item.id !== product.id)
+        const items = state.items.map((item) =>
+          item.id === product.id ? updatedItem : item,
+        )
 
         return {
-          items: [updatedItem, ...otherItems],
-          discount: normalizeDiscountForItems(
-            [updatedItem, ...otherItems],
-            state.discount,
-          ),
+          items,
+          discount: normalizeDiscountForItems(items, state.discount),
           lastAddedId: product.id,
           lastAddedAt: now,
         }
       }
 
       const items = [
+        ...state.items,
         {
           id: product.id,
           name: product.name,
@@ -145,7 +145,6 @@ export const usePOSCartStore = create<POSCartStore>((set) => ({
           availableQuantity: product.availableQuantity,
           discount: null,
         },
-        ...state.items,
       ]
 
       return {
