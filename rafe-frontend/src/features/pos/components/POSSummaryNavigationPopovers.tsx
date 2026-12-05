@@ -7,6 +7,15 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/shared/components/ui/popover'
+import {
+  FloatingPanelBody,
+  FloatingPanelCloseButton,
+  FloatingPanelContent,
+  FloatingPanelFooter,
+  FloatingPanelRoot,
+  FloatingPanelTrigger,
+  FloatingPanelTriggerTitle,
+} from '@/shared/components/ui/floating-panel'
 
 interface POSSummaryPopoverProps {
   className: string
@@ -171,62 +180,57 @@ export function POSInvoiceObservationPopover({
   }, [])
 
   return (
-    <Popover onOpenChange={onOpenChange} open={isOpen}>
-      <PopoverTrigger asChild>
-        <button
-          aria-pressed={isOpen}
-          className={className}
-          type="button"
-        >
-          <p
-            className="inline-flex items-center gap-1 overflow-hidden font-medium text-foreground text-[0.6875rem] leading-[0.75rem]"
-            style={labelWidth === undefined ? undefined : { width: labelWidth }}
-          >
-            <FilePenLine aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
-            <span className="relative min-w-0 flex-1 overflow-hidden whitespace-nowrap">
-              {observation || 'Sem observação'}
-              {observation && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-3"
-                  style={{
-                    background: `linear-gradient(to right, transparent, ${isOpen ? 'var(--muted)' : 'var(--background)'})`,
-                    boxShadow: `-0.125rem 0 0.25rem ${isOpen ? 'var(--muted)' : 'var(--background)'}`,
-                  }}
-                />
-              )}
-            </span>
-          </p>
-          <p
-            className="text-muted-foreground text-[0.625rem] leading-[0.75rem]"
-            ref={labelRef}
-          >
-            Observação na factura
-          </p>
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        aria-label="Observação na factura"
-        className="w-[18.75rem] rounded-md border border-border bg-background p-4 shadow-sm"
-        side="bottom"
-        sideOffset={4}
+    <FloatingPanelRoot isOpen={isOpen} onOpenChange={onOpenChange}>
+      <FloatingPanelTrigger
+        className={`${className} h-auto border-0 bg-transparent p-0 text-foreground dark:bg-transparent dark:text-foreground`}
+        title="Observação na factura"
       >
-        <div className="flex flex-col gap-2">
-          <label
-            className="text-xs font-medium text-foreground"
-            htmlFor="invoice-observation"
-          >
-            Informa aqui uma observação para factura
-          </label>
+        <p
+          className="inline-flex items-center gap-1 overflow-hidden font-medium text-foreground text-[0.6875rem] leading-[0.75rem]"
+          style={labelWidth === undefined ? undefined : { width: labelWidth }}
+        >
+          <FilePenLine aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
+          <span className="relative min-w-0 flex-1 overflow-hidden whitespace-nowrap">
+            {observation || 'Sem observação'}
+            {observation && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-3"
+                style={{
+                  background: `linear-gradient(to right, transparent, ${isOpen ? 'var(--muted)' : 'var(--background)'})`,
+                  boxShadow: `-0.125rem 0 0.25rem ${isOpen ? 'var(--muted)' : 'var(--background)'}`,
+                }}
+              />
+            )}
+          </span>
+        </p>
+        <p
+          className="text-muted-foreground text-[0.625rem] leading-[0.75rem]"
+          ref={labelRef}
+        >
+          <span className="relative inline-flex">
+            <span>Observação na factura</span>
+            <FloatingPanelTriggerTitle className="pointer-events-none absolute inset-0">
+              Observação na factura
+            </FloatingPanelTriggerTitle>
+          </span>
+        </p>
+      </FloatingPanelTrigger>
+      <FloatingPanelContent
+        className="w-[18.75rem] rounded-md border-border bg-background shadow-sm dark:border-border dark:bg-background"
+      >
+        <FloatingPanelBody className="flex flex-col gap-2 p-4">
           <Textarea
             className="min-h-24 rounded-md border-border bg-background text-xs leading-4 focus-visible:border-foreground focus-visible:ring-0 md:text-xs"
             id="invoice-observation"
             onChange={(event) => setDraftObservation(event.target.value)}
+            placeholder="Informa aqui uma observação para factura"
             value={draftObservation}
           />
+        </FloatingPanelBody>
+        <FloatingPanelFooter>
+          <FloatingPanelCloseButton />
           <Button
-            className="self-end"
             onClick={() => {
               setObservation(draftObservation.trim())
               onOpenChange(false)
@@ -235,8 +239,8 @@ export function POSInvoiceObservationPopover({
           >
             Adicionar observação
           </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
+        </FloatingPanelFooter>
+      </FloatingPanelContent>
+    </FloatingPanelRoot>
   )
 }
