@@ -299,6 +299,10 @@ export function POSLayout() {
               selectedCustomer={selectedCustomer}
               selectedLink={selectedSummaryLink}
               discountEditRequest={discountEditRequest}
+              invoiceDiscountFormatted={cartSummary.discountFormatted}
+              onRequestDiscountEdit={() => {
+                setDiscountEditRequest((request) => request + 1)
+              }}
               totalIliquidoInCents={cartSummary.iliquidoBeforeDiscountInCents}
             />
           </div>

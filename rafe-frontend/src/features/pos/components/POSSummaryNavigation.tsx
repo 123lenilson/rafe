@@ -9,10 +9,14 @@ import {
 } from 'react'
 import { toast } from 'sonner'
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/shared/components/ui/popover'
+  FloatingPanelBody,
+  FloatingPanelCloseButton,
+  FloatingPanelContent,
+  FloatingPanelFooter,
+  FloatingPanelRoot,
+  FloatingPanelTrigger,
+  FloatingPanelTriggerTitle,
+} from '@/shared/components/ui/floating-panel'
 import {
   POSCustomerSelector,
   type POSCustomer,
@@ -45,7 +49,9 @@ interface POSSummaryNavigationProps {
   onSelectLink: Dispatch<SetStateAction<POSSummaryLink | null>>
   onOpenCashRegister: () => void
   totalIliquidoInCents: number
+  invoiceDiscountFormatted: string
   discountEditRequest: number
+  onRequestDiscountEdit: () => void
 }
 
 const buttonClassName =
@@ -57,7 +63,9 @@ export function POSSummaryNavigation({
   onSelectLink,
   onOpenCashRegister,
   totalIliquidoInCents,
+  invoiceDiscountFormatted,
   discountEditRequest,
+  onRequestDiscountEdit,
 }: POSSummaryNavigationProps) {
   const discount = usePOSCartStore((state) => state.discount)
   const setDiscount = usePOSCartStore((state) => state.setDiscount)
@@ -126,30 +134,30 @@ export function POSSummaryNavigation({
         isOpen={selectedLink === 'pos'}
         onOpenChange={(open) => handlePopoverOpenChange('pos', open)}
       />
-      <Popover
+      <FloatingPanelRoot
+        isOpen={selectedLink === 'customer'}
         onOpenChange={(open) => handlePopoverOpenChange('customer', open)}
-        open={selectedLink === 'customer'}
       >
-        <PopoverTrigger asChild>
-          <button
-            aria-pressed={selectedLink === 'customer'}
-            className={getButtonClassName('customer')}
-            type="button"
-          >
-            <p className="inline-flex items-center gap-1 font-medium text-foreground text-[0.6875rem] leading-[0.75rem]">
-              <UserRound aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
-              {selectedCustomer.name}
-            </p>
-            <p className="text-muted-foreground text-[0.625rem] leading-[0.75rem]">
-              Cliente Selecionado
-            </p>
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          className="w-[18.75rem] overflow-visible rounded-md border border-border bg-background p-0 shadow-sm"
-          side="bottom"
-          sideOffset={4}
+        <FloatingPanelTrigger
+          aria-pressed={selectedLink === 'customer'}
+          className={`${getButtonClassName('customer')} ${selectedLink === 'customer' ? 'relative z-50' : ''} h-auto flex-col items-start gap-1 border-0 bg-transparent p-0 text-foreground dark:bg-transparent dark:text-foreground`}
+          title="Cliente Selecionado"
+        >
+          <p className="inline-flex items-center gap-1 font-medium text-foreground text-[0.6875rem] leading-[0.75rem]">
+            <UserRound aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
+            {selectedCustomer.name}
+          </p>
+          <p className="text-muted-foreground text-[0.625rem] leading-[0.75rem]">
+            <span className="relative inline-flex">
+              <span>Cliente Selecionado</span>
+              <FloatingPanelTriggerTitle className="pointer-events-none absolute inset-0">
+                Cliente Selecionado
+              </FloatingPanelTriggerTitle>
+            </span>
+          </p>
+        </FloatingPanelTrigger>
+        <FloatingPanelContent
+          className="w-[18.75rem] overflow-visible rounded-md border-border bg-background shadow-sm dark:border-border dark:bg-background"
         >
           <POSCustomerSelector
             onSelectCustomer={(customer) => {
@@ -158,37 +166,45 @@ export function POSSummaryNavigation({
             }}
             selectedCustomer={selectedCustomer}
           />
-        </PopoverContent>
-      </Popover>
-      <Popover
-        onOpenChange={(open) => handlePopoverOpenChange('discount', open)}
-        open={selectedLink === 'discount'}
+          <FloatingPanelFooter className="-mt-1 justify-start">
+            <FloatingPanelCloseButton className="rounded-sm px-2 py-2" />
+          </FloatingPanelFooter>
+        </FloatingPanelContent>
+      </FloatingPanelRoot>
+      <FloatingPanelRoot
+        isOpen={selectedLink === 'discount'}
+        onOpenChange={(open) => {
+          if (open && discount) onRequestDiscountEdit()
+          handlePopoverOpenChange('discount', open)
+        }}
       >
-        <PopoverTrigger asChild>
-          <button
-            aria-pressed={selectedLink === 'discount'}
-            className={getButtonClassName('discount')}
-            disabled={isDiscountDisabled}
-            type="button"
-          >
-            <p
-              className={`inline-flex items-center gap-1 font-medium text-[0.6875rem] leading-[0.75rem] ${isDiscountDisabled ? 'text-muted-foreground' : 'text-foreground'}`}
-            >
-              <BadgePercent aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
-              0% de desc.
-            </p>
-            <p className="text-muted-foreground text-[0.625rem] leading-[0.75rem]">
-              Desconto na factura
-            </p>
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          aria-label="Contentor de desconto"
-          className="w-[18.75rem] rounded-md border border-border bg-background p-4 shadow-sm"
-          side="bottom"
-          sideOffset={4}
+        <FloatingPanelTrigger
+          aria-pressed={selectedLink === 'discount'}
+          className={`${getButtonClassName('discount')} ${selectedLink === 'discount' ? 'relative z-50' : ''} h-auto flex-col items-start gap-1 border-0 bg-transparent p-0 text-foreground dark:bg-transparent dark:text-foreground`}
+          disabled={isDiscountDisabled}
+          title="Desconto na factura"
         >
+          <p
+            className={`inline-flex items-center gap-1 font-medium text-[0.6875rem] leading-[0.75rem] ${isDiscountDisabled ? 'text-muted-foreground' : 'text-foreground'}`}
+          >
+            <BadgePercent aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
+            {discount?.type === 'percentage'
+              ? `${discount.value}% de desc.`
+              : `${invoiceDiscountFormatted} de desc.`}
+          </p>
+          <p className="text-muted-foreground text-[0.625rem] leading-[0.75rem]">
+            <span className="relative inline-flex">
+              <span>Desconto na factura</span>
+              <FloatingPanelTriggerTitle className="pointer-events-none absolute inset-0">
+                Desconto na factura
+              </FloatingPanelTriggerTitle>
+            </span>
+          </p>
+        </FloatingPanelTrigger>
+        <FloatingPanelContent
+          className="w-[18.75rem] rounded-md border-border bg-background shadow-sm dark:border-border dark:bg-background"
+        >
+          <FloatingPanelBody className="px-4 pb-4 pt-2">
             <POSDiscountEditor
               discount={discount}
               focusRequest={discountEditRequest}
@@ -197,11 +213,13 @@ export function POSSummaryNavigation({
                 setDiscount(nextDiscount)
                 onSelectLink(null)
               }}
+              showPanelFooter
               targetLabel="esta factura"
               totalIliquidoInCents={totalIliquidoInCents}
             />
-        </PopoverContent>
-      </Popover>
+          </FloatingPanelBody>
+        </FloatingPanelContent>
+      </FloatingPanelRoot>
       <POSInvoiceFormatPopover
         className={getButtonClassName('invoice-format')}
         isOpen={selectedLink === 'invoice-format'}

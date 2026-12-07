@@ -7,6 +7,9 @@ module.exports = {
   ],
   theme: {
     extend: {
+      screens: {
+        "pos-compact": { max: "1440px" },
+      },
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",

@@ -1,10 +1,12 @@
 import { FileText, Home, ShoppingCart } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/shared/components/ui/popover'
+  FloatingPanelCloseButton,
+  FloatingPanelContent,
+  FloatingPanelRoot,
+  FloatingPanelTrigger,
+  FloatingPanelTriggerTitle,
+} from '@/shared/components/ui/floating-panel'
 
 interface POSActivePagePopoverProps {
   className: string
@@ -30,23 +32,27 @@ export function POSActivePagePopover({
   const navigate = useNavigate()
 
   return (
-    <Popover onOpenChange={onOpenChange} open={isOpen}>
-      <PopoverTrigger asChild>
-        <button aria-pressed={isOpen} className={className} type="button">
-          <p className="inline-flex items-center gap-1 font-medium text-foreground text-[0.6875rem] leading-[0.75rem]">
-            <ShoppingCart aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
-            POS
-          </p>
-          <p className="text-muted-foreground text-[0.625rem] leading-[0.75rem]">
-            Página Activa
-          </p>
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className="w-[25rem] overflow-hidden rounded-md border border-border bg-background p-0 shadow-sm"
-        side="bottom"
-        sideOffset={4}
+    <FloatingPanelRoot isOpen={isOpen} onOpenChange={onOpenChange}>
+      <FloatingPanelTrigger
+        aria-pressed={isOpen}
+        className={`${className} ${isOpen ? 'relative z-50' : ''} h-auto flex-col items-start gap-1 border-0 bg-transparent p-0 text-foreground dark:bg-transparent dark:text-foreground`}
+        title="Página Activa"
+      >
+        <p className="inline-flex items-center gap-1 font-medium text-foreground text-[0.6875rem] leading-[0.75rem]">
+          <ShoppingCart aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
+          POS
+        </p>
+        <p className="text-muted-foreground text-[0.625rem] leading-[0.75rem]">
+          <span className="relative inline-flex">
+            <span>Página Activa</span>
+            <FloatingPanelTriggerTitle className="pointer-events-none absolute inset-0">
+              Página Activa
+            </FloatingPanelTriggerTitle>
+          </span>
+        </p>
+      </FloatingPanelTrigger>
+      <FloatingPanelContent
+        className="w-[25rem] overflow-hidden rounded-md border-border bg-background p-0 shadow-sm dark:border-border dark:bg-background"
       >
         <div className="flex">
           <nav
@@ -65,10 +71,11 @@ export function POSActivePagePopover({
                 {item.label}
               </button>
             ))}
+            <FloatingPanelCloseButton className="self-start rounded-sm px-2 py-2" />
           </nav>
           <div aria-label="Área de conteúdo do POS" className="min-w-0 flex-1" />
         </div>
-      </PopoverContent>
-    </Popover>
+      </FloatingPanelContent>
+    </FloatingPanelRoot>
   )
 }

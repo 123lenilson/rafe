@@ -123,7 +123,7 @@ export function POSCustomerSelector({
 
   return (
     <div
-      className="w-full p-4"
+      className="w-full px-4 pb-4 pt-2"
       onClick={(event) => event.stopPropagation()}
     >
       <div className="flex flex-col gap-3">
@@ -282,7 +282,7 @@ export function POSCustomerSelector({
                 return (
                   <button
                     aria-pressed={isSelected}
-                    className={`relative flex w-full cursor-pointer items-center gap-2 rounded-[0.1875rem] p-2 text-left focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${isSelected ? 'bg-muted' : 'bg-background'}`}
+                    className={`relative flex w-full cursor-pointer items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${isSelected ? 'rounded-md bg-muted p-3' : 'rounded-[0.1875rem] bg-background p-2'}`}
                     key={customer.nif}
                     onClick={() => selectCustomer(customer)}
                     ref={(row) => {
@@ -291,11 +291,6 @@ export function POSCustomerSelector({
                     }}
                     type="button"
                   >
-                    {isSelected && (
-                      <span className="absolute right-0 top-0 flex size-3 items-center justify-center rounded-full bg-foreground text-background">
-                        <Check aria-hidden="true" size="0.5rem" strokeWidth={2} />
-                      </span>
-                    )}
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-[0.1875rem] border border-border bg-muted text-[0.625rem] font-medium text-foreground">
                       {initials}
                     </span>
@@ -307,6 +302,14 @@ export function POSCustomerSelector({
                         {customer.nif}
                       </span>
                     </span>
+                    {isSelected && (
+                      <Check
+                        aria-hidden="true"
+                        className="ml-auto shrink-0 text-foreground"
+                        size="1rem"
+                        strokeWidth={3}
+                      />
+                    )}
                   </button>
                 )
               })}

@@ -8,6 +8,10 @@ import {
 import { Button } from '@/shared/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import {
+  FloatingPanelCloseButton,
+  FloatingPanelFooter,
+} from '@/shared/components/ui/floating-panel'
+import {
   calculateMaximumDiscountInCents,
   formatDiscountInputValue,
   formatKwanza,
@@ -25,6 +29,7 @@ interface POSDiscountEditorProps {
   inputIdPrefix: string
   targetLabel: string
   focusRequest?: number
+  showPanelFooter?: boolean
   onApply: (discount: POSDiscount) => void
 }
 
@@ -98,6 +103,7 @@ export function POSDiscountEditor({
   inputIdPrefix,
   targetLabel,
   focusRequest = 0,
+  showPanelFooter = false,
   onApply,
 }: POSDiscountEditorProps) {
   const [discountTab, setDiscountTab] = useState<POSDiscountType>(
@@ -217,11 +223,13 @@ export function POSDiscountEditor({
               />
               <InputGroupAddon align="inline-end">Kz</InputGroupAddon>
             </InputGroup>
-            <div className="flex justify-end">
-              <Button disabled={!canApplyDiscount} onClick={applyDiscount} type="button">
-                Aplicar
-              </Button>
-            </div>
+            {!showPanelFooter && (
+              <div className="flex justify-end">
+                <Button disabled={!canApplyDiscount} onClick={applyDiscount} type="button">
+                  Aplicar
+                </Button>
+              </div>
+            )}
           </div>
         </TabsContent>
         <TabsContent
@@ -263,14 +271,24 @@ export function POSDiscountEditor({
               />
               <InputGroupAddon align="inline-end">%</InputGroupAddon>
             </InputGroup>
-            <div className="flex justify-end">
-              <Button disabled={!canApplyDiscount} onClick={applyDiscount} type="button">
-                Aplicar
-              </Button>
-            </div>
+            {!showPanelFooter && (
+              <div className="flex justify-end">
+                <Button disabled={!canApplyDiscount} onClick={applyDiscount} type="button">
+                  Aplicar
+                </Button>
+              </div>
+            )}
           </div>
         </TabsContent>
       </div>
+      {showPanelFooter && (
+        <FloatingPanelFooter className="items-center bg-muted">
+          <FloatingPanelCloseButton />
+          <Button disabled={!canApplyDiscount} onClick={applyDiscount} type="button">
+            Aplicar
+          </Button>
+        </FloatingPanelFooter>
+      )}
     </Tabs>
   )
 }

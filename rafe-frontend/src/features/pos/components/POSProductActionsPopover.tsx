@@ -97,7 +97,7 @@ export function POSProductActionsPopover({
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-1">
+    <>
       <Popover
         onOpenChange={(open) => {
           setIsOpen(open)
@@ -241,71 +241,75 @@ export function POSProductActionsPopover({
         </div>
       </PopoverContent>
       </Popover>
-      {item.discount && (
-        <Popover onOpenChange={setIsDiscountMenuOpen} open={isDiscountMenuOpen}>
-          <PopoverTrigger asChild>
-            <button
-              aria-label={`Opções do desconto de ${item.name}`}
-              className="cursor-pointer whitespace-nowrap text-[0.625rem] leading-[0.75rem] text-foreground underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
-              type="button"
-            >
-              Desc: {item.discount.value}
-              {item.discount.type === 'percentage' ? '%' : ' Kz'}
-            </button>
-          </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            className="w-72 rounded-md border border-border bg-background p-2 shadow-sm"
-            side="top"
-            sideOffset={4}
-          >
-            <div className="flex flex-col">
-              <Button
-                className="w-full justify-start text-left"
-                onClick={() => {
-                  setIsDiscountMenuOpen(false)
-                  actionOnOpen.current = 'Desconto'
-                  setActiveAction('Desconto')
-                  setOfferEditRequest(0)
-                  setIsOpen(true)
-                }}
-                type="button"
-                variant="ghost"
+      {(item.discount || item.offerQuantity !== null) && (
+        <div className="flex items-center gap-1 pos-compact:col-span-full pos-compact:gap-4">
+          {item.discount && (
+            <Popover onOpenChange={setIsDiscountMenuOpen} open={isDiscountMenuOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  aria-label={`Opções do desconto de ${item.name}`}
+                  className="cursor-pointer whitespace-nowrap text-[0.625rem] leading-[0.75rem] text-foreground underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+                  type="button"
+                >
+                  Desc: {item.discount.value}
+                  {item.discount.type === 'percentage' ? '%' : ' Kz'}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="start"
+                className="w-72 rounded-md border border-border bg-background p-2 shadow-sm"
+                side="top"
+                sideOffset={4}
               >
-                Editar desconto
-              </Button>
-              <Button
-                className="w-full justify-start text-left"
-                onClick={() => {
-                  setItemDiscount(item.id, null)
-                  setIsDiscountMenuOpen(false)
-                }}
-                type="button"
-                variant="ghost"
-              >
-                Remover desconto
-              </Button>
-            </div>
-          </PopoverContent>
-        </Popover>
+                <div className="flex flex-col">
+                  <Button
+                    className="w-full justify-start text-left"
+                    onClick={() => {
+                      setIsDiscountMenuOpen(false)
+                      actionOnOpen.current = 'Desconto'
+                      setActiveAction('Desconto')
+                      setOfferEditRequest(0)
+                      setIsOpen(true)
+                    }}
+                    type="button"
+                    variant="ghost"
+                  >
+                    Editar desconto
+                  </Button>
+                  <Button
+                    className="w-full justify-start text-left"
+                    onClick={() => {
+                      setItemDiscount(item.id, null)
+                      setIsDiscountMenuOpen(false)
+                    }}
+                    type="button"
+                    variant="ghost"
+                  >
+                    Remover desconto
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          )}
+          {item.offerQuantity !== null && (
+            <POSProductOfferMenu
+              onEdit={() => {
+                setOfferQuantityDraft(String(item.offerQuantity ?? ''))
+                setOfferEditRequest((request) => request + 1)
+                actionOnOpen.current = 'Ofertar'
+                setActiveAction('Ofertar')
+                setIsOpen(true)
+              }}
+              onRemove={() => {
+                setItemOfferQuantity(item.id, null)
+                setOfferQuantityDraft('')
+              }}
+              productName={item.name}
+              quantity={item.offerQuantity}
+            />
+          )}
+        </div>
       )}
-      {item.offerQuantity !== null && (
-        <POSProductOfferMenu
-          onEdit={() => {
-            setOfferQuantityDraft(String(item.offerQuantity ?? ''))
-            setOfferEditRequest((request) => request + 1)
-            actionOnOpen.current = 'Ofertar'
-            setActiveAction('Ofertar')
-            setIsOpen(true)
-          }}
-          onRemove={() => {
-            setItemOfferQuantity(item.id, null)
-            setOfferQuantityDraft('')
-          }}
-          productName={item.name}
-          quantity={item.offerQuantity}
-        />
-      )}
-    </div>
+    </>
   )
 }

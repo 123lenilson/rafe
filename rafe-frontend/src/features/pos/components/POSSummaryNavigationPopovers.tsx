@@ -3,11 +3,6 @@ import { Check, FilePenLine, FileText } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { Textarea } from '@/shared/components/ui/textarea'
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/shared/components/ui/popover'
-import {
   FloatingPanelBody,
   FloatingPanelCloseButton,
   FloatingPanelContent,
@@ -48,112 +43,110 @@ export function POSInvoiceFormatPopover({
   )?.label
 
   return (
-    <Popover onOpenChange={onOpenChange} open={isOpen}>
-      <PopoverTrigger asChild>
-        <button
-          aria-pressed={isOpen}
-          className={className}
-          type="button"
-        >
-          <p className="inline-flex items-center gap-1 font-medium text-foreground text-[0.6875rem] leading-[0.75rem]">
-            <FileText aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
-            Formato {selectedInvoiceFormatLabel ?? 'A4'}
-          </p>
-          <p className="text-muted-foreground text-[0.625rem] leading-[0.75rem]">
-            Formato da Factura
-          </p>
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        aria-label="Contentor do formato da factura"
-        className="w-[18.75rem] rounded-md border border-border bg-background p-4 shadow-sm"
-        side="bottom"
-        sideOffset={4}
+    <FloatingPanelRoot isOpen={isOpen} onOpenChange={onOpenChange}>
+      <FloatingPanelTrigger
+        className={`${className} ${isOpen ? 'relative z-50' : ''} h-auto flex-col items-start gap-1 border-0 bg-transparent p-0 text-foreground dark:bg-transparent dark:text-foreground`}
+        title="Formato da Factura"
       >
-        <p className="mb-3 text-[0.625rem] leading-3 text-secondary-foreground">
-          {selectedInvoiceFormatLabel
-            ? `O formato da folha para imprimir a factura é ${selectedInvoiceFormatLabel}.`
-            : 'Seleciona o formato da folha para imprimir a factura.'}
+        <p className="inline-flex items-center gap-1 font-medium text-foreground text-[0.6875rem] leading-[0.75rem]">
+          <FileText aria-hidden="true" size="0.6875rem" strokeWidth={1.75} />
+          Formato {selectedInvoiceFormatLabel ?? 'A4'}
         </p>
-        <div className="grid grid-cols-3 gap-2">
-          {invoiceFormats.map((format) => {
-            const isSelected = selectedInvoiceFormat === format.value
+        <p className="text-muted-foreground text-[0.625rem] leading-[0.75rem]">
+          <span className="relative inline-flex">
+            <span>Formato da Factura</span>
+            <FloatingPanelTriggerTitle className="pointer-events-none absolute inset-0">
+              Formato da Factura
+            </FloatingPanelTriggerTitle>
+          </span>
+        </p>
+      </FloatingPanelTrigger>
+      <FloatingPanelContent
+        className="w-[18.75rem] rounded-md border-border bg-background shadow-sm dark:border-border dark:bg-background"
+      >
+        <FloatingPanelBody className="p-4">
+          <div className="grid grid-cols-3 gap-2">
+            {invoiceFormats.map((format) => {
+              const isSelected = selectedInvoiceFormat === format.value
 
-            return (
-              <button
-                aria-pressed={isSelected}
-                className={`relative flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-[0.1875rem] border focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${isSelected ? 'border-foreground bg-muted' : 'border-border bg-background'}`}
-                key={format.value}
-                onClick={() => {
-                  setSelectedInvoiceFormat(format.value)
-                  onSelectFormat()
-                }}
-                type="button"
-              >
-                {isSelected && (
-                  <span className="absolute right-0 top-0 flex size-3 items-center justify-center rounded-full bg-foreground text-background">
-                    <Check aria-hidden="true" size="0.5rem" strokeWidth={2} />
-                  </span>
-                )}
-                <svg
-                  aria-hidden="true"
-                  className="size-8 text-secondary-foreground"
-                  fill="none"
-                  viewBox="0 0 40 40"
+              return (
+                <button
+                  aria-pressed={isSelected}
+                  className={`relative flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-[0.1875rem] border focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${isSelected ? 'border-foreground bg-muted' : 'border-border bg-background'}`}
+                  key={format.value}
+                  onClick={() => {
+                    setSelectedInvoiceFormat(format.value)
+                    onSelectFormat()
+                  }}
+                  type="button"
                 >
-                  {format.kind === 'sheet' ? (
-                    <>
-                      <path
-                        d="M11 4.5h12l7 7v24H11z"
-                        stroke="currentColor"
-                        strokeLinejoin="round"
-                        strokeWidth="1.5"
-                      />
-                      <path
-                        d="M23 4.5v7h7"
-                        stroke="currentColor"
-                        strokeLinejoin="round"
-                        strokeWidth="1.5"
-                      />
-                      <path
-                        d="M15 19h11M15 23h11M15 27h11"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeWidth="1.5"
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <path
-                        d="M13 4.5h14v27l-2 2-2-2-2 2-2-2-2 2-2-2-2 2z"
-                        stroke="currentColor"
-                        strokeLinejoin="round"
-                        strokeWidth="1.5"
-                      />
-                      <path
-                        d="M16 12h8M16 16h8M16 20h8M16 24h8"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeWidth="1.5"
-                      />
-                    </>
+                  {isSelected && (
+                    <span className="absolute right-0 top-0 flex size-3 items-center justify-center rounded-full bg-foreground text-background">
+                      <Check aria-hidden="true" size="0.5rem" strokeWidth={2} />
+                    </span>
                   )}
-                </svg>
-                <span className="text-[0.625rem] font-medium leading-3 text-foreground">
-                  {format.label}
-                </span>
-                {format.dimensions && (
-                  <span className="text-[0.5rem] leading-[0.625rem] text-secondary-foreground">
-                    {format.dimensions}
+                  <svg
+                    aria-hidden="true"
+                    className="size-8 text-secondary-foreground"
+                    fill="none"
+                    viewBox="0 0 40 40"
+                  >
+                    {format.kind === 'sheet' ? (
+                      <>
+                        <path
+                          d="M11 4.5h12l7 7v24H11z"
+                          stroke="currentColor"
+                          strokeLinejoin="round"
+                          strokeWidth="1.5"
+                        />
+                        <path
+                          d="M23 4.5v7h7"
+                          stroke="currentColor"
+                          strokeLinejoin="round"
+                          strokeWidth="1.5"
+                        />
+                        <path
+                          d="M15 19h11M15 23h11M15 27h11"
+                          stroke="currentColor"
+                          strokeLinecap="round"
+                          strokeWidth="1.5"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <path
+                          d="M13 4.5h14v27l-2 2-2-2-2 2-2-2-2 2-2-2-2 2z"
+                          stroke="currentColor"
+                          strokeLinejoin="round"
+                          strokeWidth="1.5"
+                        />
+                        <path
+                          d="M16 12h8M16 16h8M16 20h8M16 24h8"
+                          stroke="currentColor"
+                          strokeLinecap="round"
+                          strokeWidth="1.5"
+                        />
+                      </>
+                    )}
+                  </svg>
+                  <span className="text-[0.625rem] font-medium leading-3 text-foreground">
+                    {format.label}
                   </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-      </PopoverContent>
-    </Popover>
+                  {format.dimensions && (
+                    <span className="text-[0.5rem] leading-[0.625rem] text-secondary-foreground">
+                      {format.dimensions}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </FloatingPanelBody>
+        <FloatingPanelFooter className="justify-start">
+          <FloatingPanelCloseButton />
+        </FloatingPanelFooter>
+      </FloatingPanelContent>
+    </FloatingPanelRoot>
   )
 }
 
@@ -182,7 +175,7 @@ export function POSInvoiceObservationPopover({
   return (
     <FloatingPanelRoot isOpen={isOpen} onOpenChange={onOpenChange}>
       <FloatingPanelTrigger
-        className={`${className} h-auto border-0 bg-transparent p-0 text-foreground dark:bg-transparent dark:text-foreground`}
+        className={`${className} ${isOpen ? 'relative z-50' : ''} h-auto flex-col items-start gap-1 border-0 bg-transparent p-0 text-foreground dark:bg-transparent dark:text-foreground`}
         title="Observação na factura"
       >
         <p
@@ -221,6 +214,7 @@ export function POSInvoiceObservationPopover({
       >
         <FloatingPanelBody className="flex flex-col gap-2 p-4">
           <Textarea
+            autoFocus
             className="min-h-24 rounded-md border-border bg-background text-xs leading-4 focus-visible:border-foreground focus-visible:ring-0 md:text-xs"
             id="invoice-observation"
             onChange={(event) => setDraftObservation(event.target.value)}

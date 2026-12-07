@@ -108,12 +108,16 @@ export function FloatingPanelRoot({
 interface FloatingPanelTriggerProps {
   children: React.ReactNode
   className?: string
+  disabled?: boolean
+  'aria-pressed'?: boolean
   title: string
 }
 
 export function FloatingPanelTrigger({
   children,
   className,
+  disabled,
+  'aria-pressed': ariaPressed,
   title,
 }: FloatingPanelTriggerProps) {
   const {
@@ -126,6 +130,8 @@ export function FloatingPanelTrigger({
   } = useFloatingPanel()
 
   const handleClick = () => {
+    if (disabled) return
+
     if (triggerRef.current) {
       if (isOpen) {
         closeFloatingPanel()
@@ -146,10 +152,12 @@ export function FloatingPanelTrigger({
       )}
       style={{ borderRadius: 8 }}
       onClick={handleClick}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
+      whileHover={disabled ? undefined : { scale: 1.05 }}
+      whileTap={disabled ? undefined : { scale: 0.95 }}
+      disabled={disabled}
       aria-haspopup="dialog"
       aria-expanded={isOpen}
+      aria-pressed={ariaPressed}
     >
       {children}
     </motion.button>
@@ -234,7 +242,12 @@ export function FloatingPanelContent({
     <AnimatePresence>
       {isOpen && (
         <>
-          <div className="fixed inset-0 z-40" />
+          <motion.div
+            initial={{ backdropFilter: "blur(0px)" }}
+            animate={{ backdropFilter: "blur(4px)" }}
+            exit={{ backdropFilter: "blur(0px)" }}
+            className="fixed inset-0 z-40"
+          />
           <motion.div
             ref={contentRef}
             layoutId={`floating-panel-${uniqueId}`}
