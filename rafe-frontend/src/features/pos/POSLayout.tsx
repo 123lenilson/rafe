@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Plus, Search, X } from 'lucide-react'
+import { ArrowRight, FileText, Plus, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
 import ClickSpark from '@/shared/components/ClickSpark'
 import { RippleButton } from '@/shared/components/ui/ripple-button'
@@ -212,10 +212,10 @@ export function POSLayout() {
         >
           <TabsList
             aria-label="Abas do POS"
-            className="flex h-full w-max min-w-full shrink-0 items-end justify-start gap-1 rounded-none border-0 bg-muted p-0"
+            className="flex h-full w-max min-w-full shrink-0 items-end justify-start gap-0 rounded-none border-0 bg-muted p-0 pl-2"
             variant="line"
           >
-            {tabs.map((tab) => {
+            {tabs.map((tab, index) => {
             const isActive = tab.id === activeTabId
             const tabLabel = tab.title.replace(/ #\d+$/, '')
 
@@ -226,23 +226,30 @@ export function POSLayout() {
                   if (element) tabElements.current.set(tab.id, element)
                   else tabElements.current.delete(tab.id)
                 }}
-                className={`relative min-w-12 rounded-t-md ${
+                data-active={isActive}
+                className={`pos-tab group/tab relative h-7 w-40 shrink-0 ${
                   isActive
-                    ? '-mb-px z-10 min-w-16 rounded-t-lg bg-background'
-                    : 'bg-muted transition-colors duration-200 hover:bg-border'
+                    ? '-mb-px z-30 rounded-t-lg bg-background before:absolute before:bottom-px before:right-full before:h-2 before:w-2 before:bg-[radial-gradient(circle_at_top_left,transparent_0.5rem,var(--background)_0.5rem)] after:absolute after:bottom-px after:left-full after:h-2 after:w-2 after:bg-[radial-gradient(circle_at_top_right,transparent_0.5rem,var(--background)_0.5rem)]'
+                    : `z-0 bg-transparent hover:z-20 ${index < tabs.length - 1 ? 'after:absolute after:-right-px after:top-1/2 after:h-4 after:w-px after:-translate-y-1/2 after:bg-border hover:after:hidden has-[+_.pos-tab:hover]:after:hidden has-[+_.pos-tab[data-active=true]]:after:hidden' : ''}`
                 }`}
                 role="presentation"
               >
                 <TabsTrigger
                   aria-label={tab.title}
-                  className={`h-7 min-w-0 w-full justify-start gap-1 rounded-t-md rounded-b-none border border-b-0 px-2 text-left text-foreground shadow-none after:hidden focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 focus-visible:ring-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=inactive]:bg-muted ${
+                  className={`h-7 min-w-0 w-full justify-start gap-1 rounded-none border border-b-0 px-2 text-left text-foreground shadow-none after:hidden focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 focus-visible:ring-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=inactive]:bg-transparent ${
                     isActive
-                      ? 'gap-0 rounded-t-lg border-background pl-1 pr-8 transition-none'
-                      : 'border-transparent transition-colors duration-200 data-[state=inactive]:hover:bg-border'
+                      ? 'gap-1 rounded-t-lg border-background pl-2 pr-8 transition-none'
+                      : 'border-transparent transition-colors duration-200 hover:z-20 hover:rounded-md hover:bg-border data-[state=inactive]:hover:bg-border'
                   }`}
                   style={{ fontSize: '0.75rem' }}
                   value={String(tab.id)}
                 >
+                  <FileText
+                    aria-hidden="true"
+                    className="shrink-0"
+                    size="1rem"
+                    strokeWidth={1.75}
+                  />
                   <span className="shrink-0 whitespace-nowrap">{`#${tab.id}`}</span>
                   <span
                     ref={(element) => {
@@ -259,36 +266,33 @@ export function POSLayout() {
                     {tabLabel}
                   </span>
                 </TabsTrigger>
-                {isActive && (
-                  <button
-                    aria-label={`Fechar ${tab.title}`}
-                    className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-background text-secondary-foreground transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
-                    onClick={() => handleCloseTab(tab.id)}
-                    type="button"
-                  >
-                    <X aria-hidden="true" size="0.75rem" strokeWidth={1.75} />
-                  </button>
-                )}
+                <button
+                  aria-label={`Fechar ${tab.title}`}
+                  className="absolute right-1 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-transparent text-secondary-foreground transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+                  onClick={() => handleCloseTab(tab.id)}
+                  type="button"
+                >
+                  <X aria-hidden="true" size="0.75rem" strokeWidth={1.75} />
+                </button>
               </div>
             )
             })}
+            <button
+              aria-label="Criar nova aba POS"
+              className="ml-1 flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-secondary-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+              onClick={handleAddTab}
+              type="button"
+            >
+              <Plus aria-hidden="true" size="0.75rem" strokeWidth={1.75} />
+            </button>
           </TabsList>
         </ScrollArea>
-
-        <button
-          aria-label="Criar nova aba POS"
-          className="ml-1 flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-secondary-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
-          onClick={handleAddTab}
-          type="button"
-        >
-          <Plus aria-hidden="true" size="0.75rem" strokeWidth={1.75} />
-        </button>
       </div>
 
       {tabs.map((tab) => (
         <TabsContent
           key={tab.id}
-          className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-md border-x border-b border-background bg-background"
+          className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-md border-x border-b border-background bg-background ${tabs.findIndex((currentTab) => currentTab.id === activeTabId) > 0 ? 'rounded-tl-lg' : 'rounded-tl-none'}`}
           value={String(tab.id)}
         >
           <div className={`mx-auto w-full shrink-0 ${MAX_POS_CONTENT_WIDTH}`}>
