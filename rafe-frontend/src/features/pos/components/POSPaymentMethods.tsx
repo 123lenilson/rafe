@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { usePOSCartStore } from '@/features/pos/stores/usePOSCartStore'
+import { usePOSCartStore, type POSCartItem } from '@/features/pos/stores/usePOSCartStore'
+import { usePOSTabsStore } from '@/features/pos/stores/usePOSTabsStore'
 import {
   calculatePaymentTotalInCents,
   calculateRemainingPaymentInCents,
@@ -20,6 +21,8 @@ const paymentMethods = [
   'Depósito',
   'Cheque',
 ]
+const EMPTY_PAYMENT_AMOUNTS: Record<string, string> = {}
+const EMPTY_CART_ITEMS: POSCartItem[] = []
 
 interface POSPaymentMethodsProps {
   formatDisplayValue: (value: string) => string
@@ -30,22 +33,20 @@ export function POSPaymentMethods({
   formatDisplayValue,
   totalAPagarInCents,
 }: POSPaymentMethodsProps) {
-  const paymentAmounts = usePOSCartStore((state) => state.paymentAmounts)
+  const paymentAmounts = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.paymentAmounts ?? EMPTY_PAYMENT_AMOUNTS : EMPTY_PAYMENT_AMOUNTS)
+  const activePaymentMethod = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.activePaymentMethod ?? null : null)
+  const activeEditableField = usePOSTabsStore((state) => state.activeEditableField)
+  const paymentExpression = usePOSTabsStore((state) => state.paymentExpression)
+  const updateActiveDraft = usePOSTabsStore((state) => state.updateActiveDraft)
   const setPaymentAmount = usePOSCartStore((state) => state.setPaymentAmount)
   const removePaymentAmount = usePOSCartStore((state) => state.removePaymentAmount)
-  const activeEditableField = usePOSCartStore(
-    (state) => state.activeEditableField,
-  )
-  const cartItems = usePOSCartStore((state) => state.items)
+  const cartItems = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.items ?? EMPTY_CART_ITEMS : EMPTY_CART_ITEMS)
   const applyCartKeypadInput = usePOSCartStore(
     (state) => state.applyKeypadInput,
   )
   const setActiveEditableField = usePOSCartStore(
     (state) => state.setActiveEditableField,
   )
-  const [activePaymentMethod, setActivePaymentMethod] = useState<string | null>(null)
-  const [paymentExpression, setPaymentExpression] = useState<string | null>(null)
-  const paymentExpressionRef = useRef<string | null>(null)
   const [arePaymentMethodsExpanded, setArePaymentMethodsExpanded] =
     useState(false)
   const [visiblePaymentMethodCount, setVisiblePaymentMethodCount] = useState(
@@ -60,6 +61,12 @@ export function POSPaymentMethods({
   const previousPaymentMethodPositions = useRef(
     new Map<string, DOMRect>(),
   )
+  const activeTabId = usePOSTabsStore((state) => state.activeTabId)
+  const setStoredPaymentExpression = usePOSTabsStore((state) => state.setPaymentExpression)
+  const [measurementCycle, setMeasurementCycle] = useState(0)
+  const lastObservedWidth = useRef<number | null>(null)
+  const arePaymentMethodsExpandedRef = useRef(arePaymentMethodsExpanded)
+  arePaymentMethodsExpandedRef.current = arePaymentMethodsExpanded
 
   const selectedPaymentMethods = Array.from(
     new Set([
@@ -89,14 +96,8 @@ export function POSPaymentMethods({
       : formatKwanza(0)
     : null
 
-  useEffect(() => {
-    setVisiblePaymentMethodCount(paymentMethods.length)
-    setHasMorePaymentMethods(false)
-  }, [outstandingFormatted])
-
   function handlePaymentMethodSelect(method: string) {
-    paymentExpressionRef.current = null
-    setPaymentExpression(null)
+    setStoredPaymentExpression(null)
     setActiveEditableField(null)
     previousPaymentMethodPositions.current = new Map(
       Array.from(paymentMethodButtonRefs.current, ([currentMethod, button]) => [
@@ -113,18 +114,22 @@ export function POSPaymentMethods({
       removePaymentAmount(activePaymentMethod)
     }
 
-    setActivePaymentMethod(method)
+    updateActiveDraft((draft) => ({ ...draft, activePaymentMethod: method }))
   }
 
+  const setActivePaymentMethod = (method: string | null) => updateActiveDraft((draft) => ({ ...draft, activePaymentMethod: method }))
+
   useEffect(() => {
-    paymentExpressionRef.current = null
-    setPaymentExpression(null)
+    setStoredPaymentExpression(null)
   }, [activePaymentMethod])
 
   function updatePaymentExpression(expression: string | null) {
-    paymentExpressionRef.current = expression
-    setPaymentExpression(expression)
+    setStoredPaymentExpression(expression)
   }
+
+  useLayoutEffect(() => {
+    previousPaymentMethodPositions.current.clear()
+  }, [activeTabId])
 
   useLayoutEffect(() => {
     const previousPositions = previousPaymentMethodPositions.current
@@ -157,7 +162,7 @@ export function POSPaymentMethods({
   }, [selectedPaymentMethods])
 
   useLayoutEffect(() => {
-    if (arePaymentMethodsExpanded) return
+    if (arePaymentMethodsExpandedRef.current) return
 
     const container = paymentMethodsContainerRef.current
     if (!container) return
@@ -187,27 +192,24 @@ export function POSPaymentMethods({
     if ((methodsOverflow || moreButtonOverflows) && visiblePaymentMethodCount > 0) {
       setVisiblePaymentMethodCount((count) => Math.max(0, count - 1))
     }
-  }, [
-    arePaymentMethodsExpanded,
-    hasMorePaymentMethods,
-    selectedPaymentMethods,
-    visiblePaymentMethodCount,
-  ])
+  }, [hasMorePaymentMethods, measurementCycle, visiblePaymentMethodCount])
 
   useEffect(() => {
-    if (arePaymentMethodsExpanded) return
-
     const container = paymentMethodsContainerRef.current
     if (!container) return
 
     const resizeObserver = new ResizeObserver(() => {
+      const width = container.clientWidth
+      if (lastObservedWidth.current === width) return
+      lastObservedWidth.current = width
+      setMeasurementCycle((cycle) => cycle + 1)
       setVisiblePaymentMethodCount(paymentMethods.length)
       setHasMorePaymentMethods(false)
     })
 
     resizeObserver.observe(container)
     return () => resizeObserver.disconnect()
-  }, [arePaymentMethodsExpanded])
+  }, [])
 
   function handleKeypadPress(key: string) {
     if (activeEditableField) {
@@ -231,7 +233,7 @@ export function POSPaymentMethods({
     if (!activePaymentMethod) return
 
     const current = paymentAmounts[activePaymentMethod] || '0'
-    const expression = paymentExpressionRef.current
+    const expression = usePOSTabsStore.getState().paymentExpression
     let nextValue = current
 
     if (key === 'clear') {

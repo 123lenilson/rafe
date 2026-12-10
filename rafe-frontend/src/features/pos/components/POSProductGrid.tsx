@@ -1,4 +1,5 @@
 import { usePOSCartStore } from '@/features/pos/stores/usePOSCartStore'
+import { usePOSTabsStore } from '@/features/pos/stores/usePOSTabsStore'
 import { toast } from 'sonner'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
 
@@ -17,6 +18,7 @@ const products = [
   { name: 'Água 1,5 L', price: 'Kz 700', quantity: 15, categories: ['Bebidas'] },
   { name: 'Serviço de Entrega', price: 'Kz 1 500', type: 'service', categories: [] },
 ]
+const EMPTY_ITEMS: never[] = []
 
 function getStockStatus(quantity: number) {
   if (quantity === 0) return { color: 'text-border', label: 'Sem stock' }
@@ -156,7 +158,7 @@ export function POSProductGrid({
   selectedCategory,
   searchTerm,
 }: POSProductGridProps) {
-  const cartItems = usePOSCartStore((state) => state.items)
+  const cartItems = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.items ?? EMPTY_ITEMS : EMPTY_ITEMS)
   const addProduct = usePOSCartStore((state) => state.addProduct)
   const normalizedSearchTerm = searchTerm
     .trim()

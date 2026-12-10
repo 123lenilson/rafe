@@ -9,11 +9,7 @@ import {
 import { Input } from '@/shared/components/ui/input'
 import { RippleButton } from '@/shared/components/ui/ripple-button'
 import { Separator } from '@/shared/components/ui/separator'
-
-export const defaultPOSCustomer = {
-  name: 'Consumidor Final',
-  nif: '50000000ABCD01',
-}
+import { defaultPOSCustomer, type POSCustomer } from '@/features/pos/stores/usePOSTabsStore'
 
 const recentCustomers = [
   defaultPOSCustomer,
@@ -26,7 +22,7 @@ const recentCustomers = [
   { name: 'Cliente de exemplo 8', nif: '50000007CDEF08' },
 ]
 
-export type POSCustomer = (typeof recentCustomers)[number]
+export { defaultPOSCustomer, type POSCustomer }
 
 interface POSCustomerSelectorProps {
   selectedCustomer: POSCustomer

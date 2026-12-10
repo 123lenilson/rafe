@@ -8,20 +8,13 @@ import { POSCheckoutCart } from '@/features/pos/components/POSCheckoutCart'
 import { POSProductCategories } from '@/features/pos/components/POSProductCategories'
 import { POSProductGrid } from '@/features/pos/components/POSProductGrid'
 import { POSPaymentMethods } from '@/features/pos/components/POSPaymentMethods'
-import {
-  defaultPOSCustomer,
-  type POSCustomer,
-} from '@/features/pos/components/POSCustomerSelector'
 import { useCashRegister } from '@/features/pos/hooks/useCashRegister'
-import { usePOSCartStore } from '@/features/pos/stores/usePOSCartStore'
+import { defaultPOSCustomer, usePOSTabsStore } from '@/features/pos/stores/usePOSTabsStore'
 import {
   calculateCartSummary,
   calculatePaymentTotalInCents,
 } from '@/features/pos/utils/posCartFormatters'
-import {
-  POSSummaryNavigation,
-  type POSSummaryLink,
-} from '@/features/pos/components/POSSummaryNavigation'
+import { POSSummaryNavigation } from '@/features/pos/components/POSSummaryNavigation'
 import {
   Tabs,
   TabsContent,
@@ -34,42 +27,43 @@ import {
 } from '@/shared/components/ui/input-group'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
 
-interface POSTab {
-  id: number
-  title: string
-}
-
 const MAX_POS_TABS = 15
 const MAX_POS_CONTENT_WIDTH = 'max-w-[125rem]'
+const EMPTY_ITEMS: never[] = []
+const EMPTY_PAYMENTS: Record<string, string> = {}
 
 export function POSLayout() {
-  const cartItems = usePOSCartStore((state) => state.items)
-  const paymentAmounts = usePOSCartStore((state) => state.paymentAmounts)
-  const discount = usePOSCartStore((state) => state.discount)
+  const tabs = usePOSTabsStore((state) => state.tabs)
+  const activeTabId = usePOSTabsStore((state) => state.activeTabId)
+  const cartItems = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.items ?? EMPTY_ITEMS : EMPTY_ITEMS)
+  const paymentAmounts = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.paymentAmounts ?? EMPTY_PAYMENTS : EMPTY_PAYMENTS)
+  const discount = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.discount ?? null : null)
+  const selectedCustomer = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.customer ?? defaultPOSCustomer : defaultPOSCustomer)
+  const setActiveTab = usePOSTabsStore((state) => state.setActiveTab)
+  const addTab = usePOSTabsStore((state) => state.addTab)
+  const closeTab = usePOSTabsStore((state) => state.closeTab)
+  const updateActiveDraft = usePOSTabsStore((state) => state.updateActiveDraft)
+  const selectedSummaryLink = usePOSTabsStore((state) => state.selectedSummaryLink)
+  const setSelectedSummaryLink = usePOSTabsStore((state) => state.setSelectedSummaryLink)
+  const discountEditRequest = usePOSTabsStore((state) => state.discountEditRequest)
+  const requestDiscountEdit = usePOSTabsStore((state) => state.requestDiscountEdit)
   const cartSummary = calculateCartSummary(cartItems, discount)
   const totalPaidInCents = calculatePaymentTotalInCents(paymentAmounts)
   const canPay =
     cartSummary.totalAPagarInCents > 0 &&
     totalPaidInCents >= cartSummary.totalAPagarInCents
-  const [tabs, setTabs] = useState<POSTab[]>([
-    { id: 1, title: 'Factura-Recibo #1' },
-  ])
-  const [activeTabId, setActiveTabId] = useState<number | null>(1)
-  const [selectedSummaryLink, setSelectedSummaryLink] =
-    useState<POSSummaryLink | null>(null)
-  const [discountEditRequest, setDiscountEditRequest] = useState(0)
   const [isCashRegisterDrawerOpen, setIsCashRegisterDrawerOpen] = useState(false)
-  const [productSearchTerm, setProductSearchTerm] = useState('')
-  const [selectedProductCategory, setSelectedProductCategory] = useState('Todos')
-  const [selectedCustomer, setSelectedCustomer] =
-    useState<POSCustomer>(defaultPOSCustomer)
+  const productSearchTerm = usePOSTabsStore((state) => state.productSearchTerm)
+  const setProductSearchTerm = usePOSTabsStore((state) => state.setProductSearchTerm)
+  const selectedProductCategory = usePOSTabsStore((state) => state.selectedProductCategory)
+  const setSelectedProductCategory = usePOSTabsStore((state) => state.setSelectedProductCategory)
   const cashRegister = useCashRegister()
   const tabsListElement = useRef<HTMLDivElement | null>(null)
-  const tabElements = useRef(new Map<number, HTMLDivElement>())
-  const titleElements = useRef(new Map<number, HTMLSpanElement>())
+  const tabElements = useRef(new Map<string, HTMLDivElement>())
+  const titleElements = useRef(new Map<string, HTMLSpanElement>())
   const knownTabIds = useRef(new Set(tabs.map((tab) => tab.id)))
-  const closingTabIds = useRef(new Set<number>())
-  const [overflowingTabIds, setOverflowingTabIds] = useState<Set<number>>(
+  const closingTabIds = useRef(new Set<string>())
+  const [overflowingTabIds, setOverflowingTabIds] = useState<Set<string>>(
     () => new Set(),
   )
 
@@ -140,14 +134,10 @@ export function POSLayout() {
       return
     }
 
-    const nextId = Math.max(0, ...tabs.map((tab) => tab.id)) + 1
-    const newTab = { id: nextId, title: `Factura-Recibo #${nextId}` }
-
-    setTabs((currentTabs) => [...currentTabs, newTab])
-    setActiveTabId(newTab.id)
+    addTab()
   }
 
-  function handleCloseTab(tabId: number) {
+  function handleCloseTab(tabId: string) {
     const tabIndex = tabs.findIndex((tab) => tab.id === tabId)
     if (tabIndex === -1 || closingTabIds.current.has(tabId)) return
 
@@ -162,12 +152,12 @@ export function POSLayout() {
         tabs
           .slice(tabIndex + 1)
           .find((tab) => !closingTabIds.current.has(tab.id))
-      setActiveTabId(nextActiveTab?.id ?? null)
+      setActiveTab(nextActiveTab?.id ?? null)
     }
 
     const tabElement = tabElements.current.get(tabId)
     const finishClosing = () => {
-      setTabs((currentTabs) => currentTabs.filter((tab) => tab.id !== tabId))
+      closeTab(tabId)
       tabElements.current.delete(tabId)
       knownTabIds.current.delete(tabId)
       closingTabIds.current.delete(tabId)
@@ -200,7 +190,7 @@ export function POSLayout() {
       />
       <Tabs
         className="fixed inset-0 flex flex-col gap-0 overflow-hidden bg-background"
-        onValueChange={(value) => setActiveTabId(Number(value))}
+        onValueChange={(value) => setActiveTab(value || null)}
         value={activeTabId === null ? '' : String(activeTabId)}
       >
       <div className="flex h-7 shrink-0 items-end gap-1 border-b border-background bg-muted px-0">
@@ -250,7 +240,7 @@ export function POSLayout() {
                     size="1rem"
                     strokeWidth={1.75}
                   />
-                  <span className="shrink-0 whitespace-nowrap">{`#${tab.id}`}</span>
+                  <span className="shrink-0 whitespace-nowrap">{`#${tab.number}`}</span>
                   <span
                     ref={(element) => {
                       if (element) titleElements.current.set(tab.id, element)
@@ -289,24 +279,21 @@ export function POSLayout() {
         </ScrollArea>
       </div>
 
-      {tabs.map((tab) => (
+      {activeTabId !== null && (
         <TabsContent
-          key={tab.id}
           className={`flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-md border-x border-b border-background bg-background ${tabs.findIndex((currentTab) => currentTab.id === activeTabId) > 0 ? 'rounded-tl-lg' : 'rounded-tl-none'}`}
-          value={String(tab.id)}
+          value={activeTabId}
         >
           <div className={`mx-auto w-full shrink-0 ${MAX_POS_CONTENT_WIDTH}`}>
             <POSSummaryNavigation
-              onSelectCustomer={setSelectedCustomer}
+              onSelectCustomer={(customer) => updateActiveDraft((draft) => ({ ...draft, customer }))}
               onOpenCashRegister={() => setIsCashRegisterDrawerOpen(true)}
               onSelectLink={setSelectedSummaryLink}
               selectedCustomer={selectedCustomer}
               selectedLink={selectedSummaryLink}
               discountEditRequest={discountEditRequest}
               invoiceDiscountFormatted={cartSummary.discountFormatted}
-              onRequestDiscountEdit={() => {
-                setDiscountEditRequest((request) => request + 1)
-              }}
+              onRequestDiscountEdit={requestDiscountEdit}
               totalIliquidoInCents={cartSummary.iliquidoBeforeDiscountInCents}
             />
           </div>
@@ -355,7 +342,7 @@ export function POSLayout() {
                   <div className="min-h-0 min-w-0 rounded-t-2xl bg-border px-2 pt-1">
                     <POSCheckoutCart
                       onEditDiscount={() => {
-                        setDiscountEditRequest((request) => request + 1)
+                        requestDiscountEdit()
                         setSelectedSummaryLink('discount')
                       }}
                       selectedCustomer={selectedCustomer}
@@ -388,7 +375,7 @@ export function POSLayout() {
             </div>
           </div>
         </TabsContent>
-      ))}
+      )}
       </Tabs>
     </ClickSpark>
   )

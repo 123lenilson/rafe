@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, FilePenLine, FileText } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { usePOSTabsStore } from '@/features/pos/stores/usePOSTabsStore'
 import {
   FloatingPanelBody,
   FloatingPanelCloseButton,
@@ -37,7 +38,8 @@ export function POSInvoiceFormatPopover({
   onOpenChange,
   onSelectFormat,
 }: POSInvoiceFormatPopoverProps) {
-  const [selectedInvoiceFormat, setSelectedInvoiceFormat] = useState<string | null>('A4')
+  const selectedInvoiceFormat = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.invoiceFormat ?? 'A4' : 'A4')
+  const updateActiveDraft = usePOSTabsStore((state) => state.updateActiveDraft)
   const selectedInvoiceFormatLabel = invoiceFormats.find(
     (format) => format.value === selectedInvoiceFormat,
   )?.label
@@ -75,7 +77,7 @@ export function POSInvoiceFormatPopover({
                   className={`relative flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-[0.1875rem] border focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${isSelected ? 'border-foreground bg-muted' : 'border-border bg-background'}`}
                   key={format.value}
                   onClick={() => {
-                    setSelectedInvoiceFormat(format.value)
+                    updateActiveDraft((draft) => ({ ...draft, invoiceFormat: format.value }))
                     onSelectFormat()
                   }}
                   type="button"
@@ -132,7 +134,7 @@ export function POSInvoiceFormatPopover({
                   <span className="text-[0.625rem] font-medium leading-3 text-foreground">
                     {format.label}
                   </span>
-                  {format.dimensions && (
+                  {'dimensions' in format && format.dimensions && (
                     <span className="text-[0.5rem] leading-[0.625rem] text-secondary-foreground">
                       {format.dimensions}
                     </span>
@@ -156,7 +158,8 @@ export function POSInvoiceObservationPopover({
   onOpenChange,
 }: POSSummaryPopoverProps) {
   const [draftObservation, setDraftObservation] = useState('')
-  const [observation, setObservation] = useState('')
+  const observation = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.observation ?? '' : '')
+  const updateActiveDraft = usePOSTabsStore((state) => state.updateActiveDraft)
   const [labelWidth, setLabelWidth] = useState<number>()
   const labelRef = useRef<HTMLParagraphElement>(null)
 
@@ -226,7 +229,7 @@ export function POSInvoiceObservationPopover({
           <FloatingPanelCloseButton />
           <Button
             onClick={() => {
-              setObservation(draftObservation.trim())
+              updateActiveDraft((draft) => ({ ...draft, observation: draftObservation.trim() }))
               onOpenChange(false)
             }}
             type="button"

@@ -28,6 +28,7 @@ import {
 } from '@/features/pos/components/POSSummaryNavigationPopovers'
 import { POSActivePagePopover } from '@/features/pos/components/POSActivePagePopover'
 import { usePOSCartStore } from '@/features/pos/stores/usePOSCartStore'
+import { usePOSTabsStore } from '@/features/pos/stores/usePOSTabsStore'
 import {
   calculateMaximumDiscountInCents,
   formatKwanza,
@@ -67,9 +68,11 @@ export function POSSummaryNavigation({
   discountEditRequest,
   onRequestDiscountEdit,
 }: POSSummaryNavigationProps) {
-  const discount = usePOSCartStore((state) => state.discount)
+  const discount = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.discount ?? null : null)
+  const activeTabId = usePOSTabsStore((state) => state.activeTabId)
   const setDiscount = usePOSCartStore((state) => state.setDiscount)
   const previousDiscountState = useRef({
+    activeTabId,
     discount,
     totalIliquidoInCents,
   })
@@ -79,6 +82,10 @@ export function POSSummaryNavigation({
   const isDiscountDisabled = totalIliquidoInCents === 0
   useEffect(() => {
     const previous = previousDiscountState.current
+    if (previous.activeTabId !== activeTabId) {
+      previousDiscountState.current = { activeTabId, discount, totalIliquidoInCents }
+      return
+    }
     const currentDiscountValue = discount?.type === 'money'
       ? parseCartItemPriceInCents(discount.value)
       : null
@@ -97,8 +104,8 @@ export function POSSummaryNavigation({
       })
     }
 
-    previousDiscountState.current = { discount, totalIliquidoInCents }
-  }, [discount, maximumDiscountInCents, totalIliquidoInCents])
+    previousDiscountState.current = { activeTabId, discount, totalIliquidoInCents }
+  }, [activeTabId, discount, maximumDiscountInCents, totalIliquidoInCents])
 
   useEffect(() => {
     if (totalIliquidoInCents === 0 && selectedLink === 'discount') {
@@ -130,6 +137,7 @@ export function POSSummaryNavigation({
       className="flex w-full items-center justify-center gap-6"
     >
       <POSActivePagePopover
+        key={activeTabId ?? 'no-active-tab'}
         className={getButtonClassName('pos')}
         isOpen={selectedLink === 'pos'}
         onOpenChange={(open) => handlePopoverOpenChange('pos', open)}
@@ -160,6 +168,7 @@ export function POSSummaryNavigation({
           className="w-[18.75rem] overflow-visible rounded-md border-border bg-background shadow-sm dark:border-border dark:bg-background"
         >
           <POSCustomerSelector
+            key={activeTabId ?? 'no-active-tab'}
             onSelectCustomer={(customer) => {
               onSelectCustomer(customer)
               onSelectLink(null)
@@ -206,6 +215,7 @@ export function POSSummaryNavigation({
         >
           <FloatingPanelBody className="px-4 pb-4 pt-2">
             <POSDiscountEditor
+              key={activeTabId ?? 'no-active-tab'}
               discount={discount}
               focusRequest={discountEditRequest}
               inputIdPrefix="invoice-discount"
@@ -221,12 +231,14 @@ export function POSSummaryNavigation({
         </FloatingPanelContent>
       </FloatingPanelRoot>
       <POSInvoiceFormatPopover
+        key={activeTabId ?? 'no-active-tab'}
         className={getButtonClassName('invoice-format')}
         isOpen={selectedLink === 'invoice-format'}
         onOpenChange={(open) => handlePopoverOpenChange('invoice-format', open)}
         onSelectFormat={() => onSelectLink(null)}
       />
       <POSInvoiceObservationPopover
+        key={activeTabId ?? 'no-active-tab'}
         className={getButtonClassName('invoice-observation')}
         isOpen={selectedLink === 'invoice-observation'}
         onOpenChange={(open) => handlePopoverOpenChange('invoice-observation', open)}

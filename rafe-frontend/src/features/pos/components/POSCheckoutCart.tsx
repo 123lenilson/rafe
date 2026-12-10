@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useState, type ChangeEvent } from 'react'
+import { useEffect, useLayoutEffect, type ChangeEvent } from 'react'
 import { ShoppingCart, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { POSProductIllustration } from '@/features/pos/components/POSProductGrid'
 import { usePOSCartStore, type POSCartItem } from '@/features/pos/stores/usePOSCartStore'
+import { usePOSTabsStore } from '@/features/pos/stores/usePOSTabsStore'
 import type { POSCustomer } from '@/features/pos/components/POSCustomerSelector'
 import { POSDiscountSummaryRow } from '@/features/pos/components/POSDiscountSummaryRow'
 import { POSProductActionsPopover } from '@/features/pos/components/POSProductActionsPopover'
@@ -39,6 +40,7 @@ const CART_INPUT_FONT_SIZES = [
   '0.3125rem',
   '0.25rem',
 ]
+const EMPTY_CART_ITEMS: POSCartItem[] = []
 
 function handleCartInputChange(
   event: ChangeEvent<HTMLInputElement>,
@@ -103,10 +105,11 @@ export function POSCheckoutCart({
   selectedCustomer,
   onEditDiscount,
 }: POSCheckoutCartProps) {
-  const cartItems = usePOSCartStore((state) => state.items)
-  const discount = usePOSCartStore((state) => state.discount)
-  const lastAddedId = usePOSCartStore((state) => state.lastAddedId)
-  const lastAddedAt = usePOSCartStore((state) => state.lastAddedAt)
+  const cartItems = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.items ?? EMPTY_CART_ITEMS : EMPTY_CART_ITEMS)
+  const discount = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.discount ?? null : null)
+  const activeTabId = usePOSTabsStore((state) => state.activeTabId)
+  const lastAddedId = usePOSTabsStore((state) => state.lastAddedId)
+  const lastAddedAt = usePOSTabsStore((state) => state.lastAddedAt)
   const setActiveEditableField = usePOSCartStore(
     (state) => state.setActiveEditableField,
   )
@@ -115,8 +118,10 @@ export function POSCheckoutCart({
   const removeProduct = usePOSCartStore((state) => state.removeProduct)
   const setDiscount = usePOSCartStore((state) => state.setDiscount)
   const clearCart = usePOSCartStore((state) => state.clearCart)
-  const [itemPendingRemoval, setItemPendingRemoval] = useState<POSCartItem | null>(null)
-  const [isClearCartModalOpen, setIsClearCartModalOpen] = useState(false)
+  const itemPendingRemoval = usePOSTabsStore((state) => state.itemPendingRemoval)
+  const setItemPendingRemoval = usePOSTabsStore((state) => state.setItemPendingRemoval)
+  const isClearCartModalOpen = usePOSTabsStore((state) => state.isClearCartModalOpen)
+  const setIsClearCartModalOpen = usePOSTabsStore((state) => state.setIsClearCartModalOpen)
 
   useLayoutEffect(() => {
     const inputs = document.querySelectorAll<HTMLInputElement>(
@@ -377,7 +382,7 @@ export function POSCheckoutCart({
                           value={item.unitPrice}
                         />
                       </InputGroup>
-                      <POSProductActionsPopover item={item} />
+                      <POSProductActionsPopover key={`${activeTabId}:${item.id}`} item={item} />
                     </div>
                   </div>
                 </article>
@@ -398,6 +403,7 @@ export function POSCheckoutCart({
             </div>
             {summary.discountInCents > 0 && (
               <POSDiscountSummaryRow
+                key={activeTabId ?? 'no-active-tab'}
                 formattedValue={summary.discountFormatted}
                 label={
                   summary.discountType === 'percentage'
