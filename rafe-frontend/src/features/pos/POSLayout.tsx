@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, FileText, Plus, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
 import ClickSpark from '@/shared/components/ClickSpark'
@@ -26,11 +26,107 @@ import {
   InputGroupInput,
 } from '@/shared/components/ui/input-group'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
+import type { POSTab } from '@/features/pos/stores/usePOSTabsStore'
 
 const MAX_POS_TABS = 15
 const MAX_POS_CONTENT_WIDTH = 'max-w-[125rem]'
+const POS_INVOICE_RECEIPT_ABBREVIATION = 'FR'
 const EMPTY_ITEMS: never[] = []
 const EMPTY_PAYMENTS: Record<string, string> = {}
+
+interface POSTabItemProps {
+  tab: POSTab
+  index: number
+  tabCount: number
+  isActive: boolean
+  isOverflowing: boolean
+  tabElements: Map<string, HTMLDivElement>
+  titleElements: Map<string, HTMLSpanElement>
+  onCloseTab: (tabId: string) => void
+}
+
+const POSTabItem = memo(function POSTabItem({
+  tab,
+  index,
+  tabCount,
+  isActive,
+  isOverflowing,
+  tabElements,
+  titleElements,
+  onCloseTab,
+}: POSTabItemProps) {
+  const storedCustomerName = usePOSTabsStore(
+    (state) => state.draftsByTabId[tab.id]?.customer?.name,
+  )
+  const trimmedCustomerName = storedCustomerName?.trim()
+  const customerName =
+    !trimmedCustomerName || trimmedCustomerName === defaultPOSCustomer.name
+      ? 'Consumidor final'
+      : trimmedCustomerName
+  const fullTitle = `#${tab.number} ${POS_INVOICE_RECEIPT_ABBREVIATION} - ${customerName}`
+
+  return (
+    <div
+      ref={(element) => {
+        if (element) tabElements.set(tab.id, element)
+        else tabElements.delete(tab.id)
+      }}
+      data-active={isActive}
+      className={`pos-tab group/tab relative flex h-7 w-40 shrink-0 items-center ${
+        isActive
+          ? '-mb-px z-30 rounded-t-lg bg-background before:absolute before:bottom-px before:right-full before:h-2 before:w-2 before:bg-[radial-gradient(circle_at_top_left,transparent_0.5rem,var(--background)_0.5rem)] after:absolute after:bottom-px after:left-full after:h-2 after:w-2 after:bg-[radial-gradient(circle_at_top_right,transparent_0.5rem,var(--background)_0.5rem)]'
+          : `z-0 bg-transparent hover:z-20 ${index < tabCount - 1 ? 'after:absolute after:-right-px after:top-1/2 after:h-4 after:w-px after:-translate-y-1/2 after:bg-border hover:after:hidden has-[+_.pos-tab:hover]:after:hidden has-[+_.pos-tab[data-active=true]]:after:hidden' : ''}`
+      }`}
+      role="presentation"
+    >
+      <TabsTrigger
+        aria-label={fullTitle}
+        className={`h-7 min-w-0 flex-1 justify-start rounded-none border border-b-0 px-2 text-left text-foreground shadow-none after:hidden focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 focus-visible:ring-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=inactive]:bg-transparent ${
+          isActive
+            ? 'rounded-t-lg border-background pl-2 pr-2 transition-none'
+            : 'border-transparent transition-colors duration-200 hover:z-20 hover:rounded-md hover:bg-border data-[state=inactive]:hover:bg-border'
+        }`}
+        style={{ fontSize: '0.75rem' }}
+        title={fullTitle}
+        value={String(tab.id)}
+      >
+        <span
+          className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden"
+          style={{
+            maskImage: isOverflowing
+              ? 'linear-gradient(to right, black calc(100% - 0.75rem), transparent 100%)'
+              : undefined,
+          }}
+        >
+          <FileText
+            aria-hidden="true"
+            className="shrink-0"
+            size="1rem"
+            strokeWidth={1.75}
+          />
+          <span className="shrink-0 whitespace-nowrap">{`#${tab.number}`}</span>
+          <span
+            ref={(element) => {
+              if (element) titleElements.set(tab.id, element)
+              else titleElements.delete(tab.id)
+            }}
+            className="min-w-0 flex-1 overflow-hidden whitespace-nowrap"
+          >
+            {`${POS_INVOICE_RECEIPT_ABBREVIATION} - ${customerName}`}
+          </span>
+        </span>
+      </TabsTrigger>
+      <button
+        aria-label={`Fechar ${fullTitle}`}
+        className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-transparent text-secondary-foreground transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+        onClick={() => onCloseTab(tab.id)}
+        type="button"
+      >
+        <X aria-hidden="true" size="0.75rem" strokeWidth={1.75} />
+      </button>
+    </div>
+  )
+})
 
 export function POSLayout() {
   const tabs = usePOSTabsStore((state) => state.tabs)
@@ -103,7 +199,7 @@ export function POSLayout() {
 
     titleElements.current.forEach((element) => observer.observe(element))
     return () => observer.disconnect()
-  }, [tabs])
+  }, [tabs, selectedCustomer.name])
 
   useEffect(() => {
     if (activeTabId === null) return
@@ -137,7 +233,7 @@ export function POSLayout() {
     addTab()
   }
 
-  function handleCloseTab(tabId: string) {
+  const handleCloseTab = useCallback((tabId: string) => {
     const tabIndex = tabs.findIndex((tab) => tab.id === tabId)
     if (tabIndex === -1 || closingTabIds.current.has(tabId)) return
 
@@ -179,7 +275,7 @@ export function POSLayout() {
       [{ transform: 'translateY(0%)' }, { transform: 'translateY(100%)' }],
       { duration: 200, easing: 'ease-in', fill: 'forwards' },
     ).onfinish = finishClosing
-  }
+  }, [activeTabId, closeTab, setActiveTab, tabs])
 
   return (
     <ClickSpark>
@@ -205,68 +301,19 @@ export function POSLayout() {
             className="flex h-full w-max min-w-full shrink-0 items-end justify-start gap-0 rounded-none border-0 bg-muted p-0 pl-2"
             variant="line"
           >
-            {tabs.map((tab, index) => {
-            const isActive = tab.id === activeTabId
-            const tabLabel = tab.title.replace(/ #\d+$/, '')
-
-            return (
-              <div
+            {tabs.map((tab, index) => (
+              <POSTabItem
                 key={tab.id}
-                ref={(element) => {
-                  if (element) tabElements.current.set(tab.id, element)
-                  else tabElements.current.delete(tab.id)
-                }}
-                data-active={isActive}
-                className={`pos-tab group/tab relative h-7 w-40 shrink-0 ${
-                  isActive
-                    ? '-mb-px z-30 rounded-t-lg bg-background before:absolute before:bottom-px before:right-full before:h-2 before:w-2 before:bg-[radial-gradient(circle_at_top_left,transparent_0.5rem,var(--background)_0.5rem)] after:absolute after:bottom-px after:left-full after:h-2 after:w-2 after:bg-[radial-gradient(circle_at_top_right,transparent_0.5rem,var(--background)_0.5rem)]'
-                    : `z-0 bg-transparent hover:z-20 ${index < tabs.length - 1 ? 'after:absolute after:-right-px after:top-1/2 after:h-4 after:w-px after:-translate-y-1/2 after:bg-border hover:after:hidden has-[+_.pos-tab:hover]:after:hidden has-[+_.pos-tab[data-active=true]]:after:hidden' : ''}`
-                }`}
-                role="presentation"
-              >
-                <TabsTrigger
-                  aria-label={tab.title}
-                  className={`h-7 min-w-0 w-full justify-start gap-1 rounded-none border border-b-0 px-2 text-left text-foreground shadow-none after:hidden focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 focus-visible:ring-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=inactive]:bg-transparent ${
-                    isActive
-                      ? 'gap-1 rounded-t-lg border-background pl-2 pr-8 transition-none'
-                      : 'border-transparent transition-colors duration-200 hover:z-20 hover:rounded-md hover:bg-border data-[state=inactive]:hover:bg-border'
-                  }`}
-                  style={{ fontSize: '0.75rem' }}
-                  value={String(tab.id)}
-                >
-                  <FileText
-                    aria-hidden="true"
-                    className="shrink-0"
-                    size="1rem"
-                    strokeWidth={1.75}
-                  />
-                  <span className="shrink-0 whitespace-nowrap">{`#${tab.number}`}</span>
-                  <span
-                    ref={(element) => {
-                      if (element) titleElements.current.set(tab.id, element)
-                      else titleElements.current.delete(tab.id)
-                    }}
-                    className="min-w-0 flex-1 overflow-hidden whitespace-nowrap"
-                    style={{
-                      maskImage: overflowingTabIds.has(tab.id)
-                        ? 'linear-gradient(to right, black calc(100% - 0.75rem), transparent 100%)'
-                        : undefined,
-                    }}
-                  >
-                    {tabLabel}
-                  </span>
-                </TabsTrigger>
-                <button
-                  aria-label={`Fechar ${tab.title}`}
-                  className="absolute right-1 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-transparent text-secondary-foreground transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
-                  onClick={() => handleCloseTab(tab.id)}
-                  type="button"
-                >
-                  <X aria-hidden="true" size="0.75rem" strokeWidth={1.75} />
-                </button>
-              </div>
-            )
-            })}
+                index={index}
+                isActive={tab.id === activeTabId}
+                isOverflowing={overflowingTabIds.has(tab.id)}
+                onCloseTab={handleCloseTab}
+                tab={tab}
+                tabCount={tabs.length}
+                tabElements={tabElements.current}
+                titleElements={titleElements.current}
+              />
+            ))}
             <button
               aria-label="Criar nova aba POS"
               className="ml-1 flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-secondary-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, type ChangeEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ChangeEvent, type UIEvent } from 'react'
 import { ShoppingCart, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { POSProductIllustration } from '@/features/pos/components/POSProductGrid'
@@ -108,6 +108,7 @@ export function POSCheckoutCart({
   const cartItems = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.items ?? EMPTY_CART_ITEMS : EMPTY_CART_ITEMS)
   const discount = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.discount ?? null : null)
   const activeTabId = usePOSTabsStore((state) => state.activeTabId)
+  const tabs = usePOSTabsStore((state) => state.tabs)
   const lastAddedId = usePOSTabsStore((state) => state.lastAddedId)
   const lastAddedAt = usePOSTabsStore((state) => state.lastAddedAt)
   const setActiveEditableField = usePOSCartStore(
@@ -122,6 +123,69 @@ export function POSCheckoutCart({
   const setItemPendingRemoval = usePOSTabsStore((state) => state.setItemPendingRemoval)
   const isClearCartModalOpen = usePOSTabsStore((state) => state.isClearCartModalOpen)
   const setIsClearCartModalOpen = usePOSTabsStore((state) => state.setIsClearCartModalOpen)
+  const viewportRef = useRef<HTMLDivElement | null>(null)
+  const activeTabIdRef = useRef(activeTabId)
+  const cartScrollPositions = useRef(new Map<string, number>())
+  const ignoreViewportScroll = useRef(false)
+  const ignoreScrollFrame = useRef<number | null>(null)
+
+  useLayoutEffect(() => {
+    const unsubscribe = usePOSTabsStore.subscribe((state, previousState) => {
+      if (state.activeTabId === previousState.activeTabId) return
+
+      if (previousState.activeTabId && viewportRef.current) {
+        cartScrollPositions.current.set(
+          previousState.activeTabId,
+          viewportRef.current.scrollTop,
+        )
+      }
+
+      activeTabIdRef.current = state.activeTabId
+      ignoreViewportScroll.current = true
+    })
+
+    return () => {
+      unsubscribe()
+      if (ignoreScrollFrame.current !== null) {
+        cancelAnimationFrame(ignoreScrollFrame.current)
+      }
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    const existingTabIds = new Set(tabs.map((tab) => tab.id))
+    for (const tabId of cartScrollPositions.current.keys()) {
+      if (!existingTabIds.has(tabId)) cartScrollPositions.current.delete(tabId)
+    }
+  }, [tabs])
+
+  useLayoutEffect(() => {
+    activeTabIdRef.current = activeTabId
+    const viewport = viewportRef.current
+    if (!activeTabId || !viewport || cartItems.length === 0) return
+
+    const savedScrollTop = cartScrollPositions.current.get(activeTabId) ?? 0
+    const maximumScrollTop = Math.max(0, viewport.scrollHeight - viewport.clientHeight)
+    viewport.scrollTop = Math.min(savedScrollTop, maximumScrollTop)
+
+    ignoreViewportScroll.current = true
+    if (ignoreScrollFrame.current !== null) {
+      cancelAnimationFrame(ignoreScrollFrame.current)
+    }
+    ignoreScrollFrame.current = requestAnimationFrame(() => {
+      ignoreViewportScroll.current = false
+      ignoreScrollFrame.current = null
+    })
+  }, [activeTabId, cartItems.length])
+
+  function handleCartViewportScroll(event: UIEvent<HTMLDivElement>) {
+    if (ignoreViewportScroll.current) return
+
+    const tabId = activeTabIdRef.current
+    if (tabId) {
+      cartScrollPositions.current.set(tabId, event.currentTarget.scrollTop)
+    }
+  }
 
   useLayoutEffect(() => {
     const inputs = document.querySelectorAll<HTMLInputElement>(
@@ -275,7 +339,11 @@ export function POSCheckoutCart({
                   Limpar Carrinho
                 </button>
               </div>
-              <ScrollArea className="min-h-0 w-full flex-1 self-stretch bg-border">
+              <ScrollArea
+                className="min-h-0 w-full flex-1 self-stretch bg-border"
+                viewportRef={viewportRef}
+                viewportOnScroll={handleCartViewportScroll}
+              >
                 <div className="flex min-h-full w-full flex-col gap-1">
                   {cartItems.map((item) => (
                 <article
@@ -382,7 +450,7 @@ export function POSCheckoutCart({
                           value={item.unitPrice}
                         />
                       </InputGroup>
-                      <POSProductActionsPopover key={`${activeTabId}:${item.id}`} item={item} />
+                      <POSProductActionsPopover item={item} />
                     </div>
                   </div>
                 </article>
@@ -403,7 +471,6 @@ export function POSCheckoutCart({
             </div>
             {summary.discountInCents > 0 && (
               <POSDiscountSummaryRow
-                key={activeTabId ?? 'no-active-tab'}
                 formattedValue={summary.discountFormatted}
                 label={
                   summary.discountType === 'percentage'

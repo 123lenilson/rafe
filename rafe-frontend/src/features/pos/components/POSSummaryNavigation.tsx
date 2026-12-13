@@ -137,7 +137,7 @@ export function POSSummaryNavigation({
       className="flex w-full items-center justify-center gap-6"
     >
       <POSActivePagePopover
-        key={activeTabId ?? 'no-active-tab'}
+        key={`${activeTabId ?? 'no-active-tab'}-pagina-activa`}
         className={getButtonClassName('pos')}
         isOpen={selectedLink === 'pos'}
         onOpenChange={(open) => handlePopoverOpenChange('pos', open)}
@@ -168,7 +168,7 @@ export function POSSummaryNavigation({
           className="w-[18.75rem] overflow-visible rounded-md border-border bg-background shadow-sm dark:border-border dark:bg-background"
         >
           <POSCustomerSelector
-            key={activeTabId ?? 'no-active-tab'}
+            key={`${activeTabId ?? 'no-active-tab'}-cliente`}
             onSelectCustomer={(customer) => {
               onSelectCustomer(customer)
               onSelectLink(null)
@@ -215,7 +215,7 @@ export function POSSummaryNavigation({
         >
           <FloatingPanelBody className="px-4 pb-4 pt-2">
             <POSDiscountEditor
-              key={activeTabId ?? 'no-active-tab'}
+              key={`${activeTabId ?? 'no-active-tab'}-desconto`}
               discount={discount}
               focusRequest={discountEditRequest}
               inputIdPrefix="invoice-discount"
@@ -231,14 +231,14 @@ export function POSSummaryNavigation({
         </FloatingPanelContent>
       </FloatingPanelRoot>
       <POSInvoiceFormatPopover
-        key={activeTabId ?? 'no-active-tab'}
+        key={`${activeTabId ?? 'no-active-tab'}-formato`}
         className={getButtonClassName('invoice-format')}
         isOpen={selectedLink === 'invoice-format'}
         onOpenChange={(open) => handlePopoverOpenChange('invoice-format', open)}
         onSelectFormat={() => onSelectLink(null)}
       />
       <POSInvoiceObservationPopover
-        key={activeTabId ?? 'no-active-tab'}
+        key={`${activeTabId ?? 'no-active-tab'}-observacao`}
         className={getButtonClassName('invoice-observation')}
         isOpen={selectedLink === 'invoice-observation'}
         onOpenChange={(open) => handlePopoverOpenChange('invoice-observation', open)}

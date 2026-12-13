@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { POSCartItem } from '@/features/pos/stores/usePOSCartStore'
 import type { POSDiscount } from '@/features/pos/utils/posCartFormatters'
 
-export interface POSTab { id: string; number: number; title: string }
+export interface POSTab { id: string; number: number }
 export interface POSCustomer { name: string; nif: string }
 export const defaultPOSCustomer: POSCustomer = { name: 'Consumidor Final', nif: '50000000ABCD01' }
 export interface POSDraft {
@@ -64,7 +64,7 @@ function activeTabTransition(activeTabId: string | null) {
   }
 }
 export const usePOSTabsStore = create<POSTabsState>((set, get) => ({
-  tabs: [{ id: 'pos-tab-1', number: 1, title: 'Factura-Recibo #1' }],
+  tabs: [{ id: 'pos-tab-1', number: 1 }],
   activeTabId: 'pos-tab-1', nextVisibleNumber: 2,
   draftsByTabId: { 'pos-tab-1': createDraft() },
   productSearchTerm: '', selectedProductCategory: 'Todos',
@@ -75,7 +75,7 @@ export const usePOSTabsStore = create<POSTabsState>((set, get) => ({
     const state = get()
     if (state.tabs.length >= 15) return null
     const number = state.nextVisibleNumber
-    const tab = { id: `pos-tab-${crypto.randomUUID()}`, number, title: `Factura-Recibo #${number}` }
+    const tab = { id: `pos-tab-${crypto.randomUUID()}`, number }
     set({ ...state, ...activeTabTransition(tab.id), tabs: [...state.tabs, tab], nextVisibleNumber: number + 1, draftsByTabId: { ...state.draftsByTabId, [tab.id]: createDraft() } })
     return tab
   },
