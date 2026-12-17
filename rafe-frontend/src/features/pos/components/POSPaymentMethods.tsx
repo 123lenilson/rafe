@@ -63,10 +63,6 @@ export function POSPaymentMethods({
   )
   const activeTabId = usePOSTabsStore((state) => state.activeTabId)
   const setStoredPaymentExpression = usePOSTabsStore((state) => state.setPaymentExpression)
-  const [measurementCycle, setMeasurementCycle] = useState(0)
-  const lastObservedWidth = useRef<number | null>(null)
-  const arePaymentMethodsExpandedRef = useRef(arePaymentMethodsExpanded)
-  arePaymentMethodsExpandedRef.current = arePaymentMethodsExpanded
 
   const selectedPaymentMethods = Array.from(
     new Set([
@@ -95,6 +91,11 @@ export function POSPaymentMethods({
       ? `-${formatKwanza(outstandingInCents)}`
       : formatKwanza(0)
     : null
+
+  useEffect(() => {
+    setVisiblePaymentMethodCount(paymentMethods.length)
+    setHasMorePaymentMethods(false)
+  }, [outstandingFormatted])
 
   function handlePaymentMethodSelect(method: string) {
     setStoredPaymentExpression(null)
@@ -129,6 +130,9 @@ export function POSPaymentMethods({
 
   useLayoutEffect(() => {
     previousPaymentMethodPositions.current.clear()
+    setArePaymentMethodsExpanded(false)
+    setVisiblePaymentMethodCount(paymentMethods.length)
+    setHasMorePaymentMethods(false)
   }, [activeTabId])
 
   useLayoutEffect(() => {
@@ -162,7 +166,7 @@ export function POSPaymentMethods({
   }, [selectedPaymentMethods])
 
   useLayoutEffect(() => {
-    if (arePaymentMethodsExpandedRef.current) return
+    if (arePaymentMethodsExpanded) return
 
     const container = paymentMethodsContainerRef.current
     if (!container) return
@@ -192,24 +196,27 @@ export function POSPaymentMethods({
     if ((methodsOverflow || moreButtonOverflows) && visiblePaymentMethodCount > 0) {
       setVisiblePaymentMethodCount((count) => Math.max(0, count - 1))
     }
-  }, [hasMorePaymentMethods, measurementCycle, visiblePaymentMethodCount])
+  }, [
+    arePaymentMethodsExpanded,
+    hasMorePaymentMethods,
+    selectedPaymentMethods,
+    visiblePaymentMethodCount,
+  ])
 
   useEffect(() => {
+    if (arePaymentMethodsExpanded) return
+
     const container = paymentMethodsContainerRef.current
     if (!container) return
 
     const resizeObserver = new ResizeObserver(() => {
-      const width = container.clientWidth
-      if (lastObservedWidth.current === width) return
-      lastObservedWidth.current = width
-      setMeasurementCycle((cycle) => cycle + 1)
       setVisiblePaymentMethodCount(paymentMethods.length)
       setHasMorePaymentMethods(false)
     })
 
     resizeObserver.observe(container)
     return () => resizeObserver.disconnect()
-  }, [])
+  }, [arePaymentMethodsExpanded])
 
   function handleKeypadPress(key: string) {
     if (activeEditableField) {

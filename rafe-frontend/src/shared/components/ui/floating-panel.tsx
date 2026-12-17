@@ -194,11 +194,13 @@ export function FloatingPanelTriggerTitle({
 interface FloatingPanelContentProps {
   children: React.ReactNode
   className?: string
+  showTitle?: boolean
 }
 
 export function FloatingPanelContent({
   children,
   className,
+  showTitle = true,
 }: FloatingPanelContentProps) {
   const {
     isOpen,
@@ -269,7 +271,7 @@ export function FloatingPanelContent({
             aria-modal="true"
             aria-labelledby={`floating-panel-title-${uniqueId}`}
           >
-            <FloatingPanelTitle>{title}</FloatingPanelTitle>
+            {showTitle && <FloatingPanelTitle>{title}</FloatingPanelTitle>}
             {children}
           </motion.div>
         </>
@@ -280,15 +282,16 @@ export function FloatingPanelContent({
 
 interface FloatingPanelTitleProps {
   children: React.ReactNode
+  className?: string
 }
 
-function FloatingPanelTitle({ children }: FloatingPanelTitleProps) {
+export function FloatingPanelTitle({ children, className }: FloatingPanelTitleProps) {
   const { uniqueId } = useFloatingPanel()
 
   return (
     <motion.div
       layoutId={`floating-panel-label-container-${uniqueId}`}
-      className="bg-background px-4 py-2"
+      className={cn('bg-background px-4 py-2', className)}
     >
       <motion.div
         layoutId={`floating-panel-label-${uniqueId}`}

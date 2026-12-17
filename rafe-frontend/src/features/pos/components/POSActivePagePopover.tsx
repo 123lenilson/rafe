@@ -5,6 +5,7 @@ import {
   FloatingPanelContent,
   FloatingPanelRoot,
   FloatingPanelTrigger,
+  FloatingPanelTitle,
   FloatingPanelTriggerTitle,
 } from '@/shared/components/ui/floating-panel'
 
@@ -53,12 +54,16 @@ export function POSActivePagePopover({
       </FloatingPanelTrigger>
       <FloatingPanelContent
         className="w-[25rem] overflow-hidden rounded-md border-border bg-background p-0 shadow-sm dark:border-border dark:bg-background"
+        showTitle={false}
       >
         <div className="flex">
           <nav
             aria-label="Navegação do POS"
             className="flex shrink-0 flex-col gap-1.5 bg-sidebar pl-2 pr-6 py-6"
           >
+            <FloatingPanelTitle className="bg-sidebar px-2">
+              Página Activa
+            </FloatingPanelTitle>
             {posNavigationItems.map((item) => (
               <button
                 aria-current={item.isActive ? 'page' : undefined}
