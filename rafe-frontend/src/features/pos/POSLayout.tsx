@@ -160,6 +160,10 @@ export function POSLayout() {
     () => new Set(),
   )
 
+  useEffect(() => () => {
+    usePOSTabsStore.getState().resetInterfaceState()
+  }, [])
+
   useEffect(() => {
     for (const tab of tabs) {
       if (knownTabIds.current.has(tab.id)) continue

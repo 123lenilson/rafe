@@ -50,6 +50,7 @@ interface POSTabsState {
   requestDiscountEdit: () => void
   setItemPendingRemoval: (item: POSCartItem | null) => void
   setIsClearCartModalOpen: (open: boolean) => void
+  resetInterfaceState: () => void
 }
 function activeTabTransition(activeTabId: string | null) {
   return {
@@ -109,5 +110,18 @@ export const usePOSTabsStore = create<POSTabsState>((set, get) => ({
   requestDiscountEdit: () => set((state) => ({ discountEditRequest: state.discountEditRequest + 1 })),
   setItemPendingRemoval: (itemPendingRemoval) => set({ itemPendingRemoval }),
   setIsClearCartModalOpen: (isClearCartModalOpen) => set({ isClearCartModalOpen }),
+  resetInterfaceState: () => set({
+    selectedSummaryLink: null,
+    activeEditableField: null,
+    keypadEntryStarted: false,
+    lastAddedId: null,
+    lastAddedAt: null,
+    discountEditRequest: 0,
+    itemPendingRemoval: null,
+    isClearCartModalOpen: false,
+    paymentExpression: null,
+    productSearchTerm: '',
+    selectedProductCategory: 'Todos',
+  }),
 }))
 
