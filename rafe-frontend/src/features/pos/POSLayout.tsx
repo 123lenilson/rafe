@@ -9,7 +9,7 @@ import { POSProductCategories } from '@/features/pos/components/POSProductCatego
 import { POSProductGrid } from '@/features/pos/components/POSProductGrid'
 import { POSPaymentMethods } from '@/features/pos/components/POSPaymentMethods'
 import { useCashRegister } from '@/features/pos/hooks/useCashRegister'
-import { defaultPOSCustomer, usePOSTabsStore } from '@/features/pos/stores/usePOSTabsStore'
+import { defaultPOSCustomer, MAX_POS_TABS, usePOSTabsStore } from '@/features/pos/stores/usePOSTabsStore'
 import {
   calculateCartSummary,
   calculatePaymentTotalInCents,
@@ -25,10 +25,8 @@ import {
   InputGroup,
   InputGroupInput,
 } from '@/shared/components/ui/input-group'
-import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import type { POSTab } from '@/features/pos/stores/usePOSTabsStore'
 
-const MAX_POS_TABS = 15
 const MAX_POS_CONTENT_WIDTH = 'max-w-[125rem]'
 const POS_INVOICE_RECEIPT_ABBREVIATION = 'FR'
 const EMPTY_ITEMS: never[] = []
@@ -72,7 +70,7 @@ const POSTabItem = memo(function POSTabItem({
         else tabElements.delete(tab.id)
       }}
       data-active={isActive}
-      className={`pos-tab group/tab relative flex h-7 w-40 shrink-0 items-center ${
+      className={`pos-tab group/tab relative flex h-7 min-w-8 max-w-40 basis-40 items-center ${
         isActive
           ? '-mb-px z-30 rounded-t-lg bg-background before:absolute before:bottom-px before:right-full before:h-2 before:w-2 before:bg-[radial-gradient(circle_at_top_left,transparent_0.5rem,var(--background)_0.5rem)] after:absolute after:bottom-px after:left-full after:h-2 after:w-2 after:bg-[radial-gradient(circle_at_top_right,transparent_0.5rem,var(--background)_0.5rem)]'
           : `z-0 bg-transparent hover:z-20 ${index < tabCount - 1 ? 'after:absolute after:-right-px after:top-1/2 after:h-4 after:w-px after:-translate-y-1/2 after:bg-border hover:after:hidden has-[+_.pos-tab:hover]:after:hidden has-[+_.pos-tab[data-active=true]]:after:hidden' : ''}`
@@ -81,9 +79,9 @@ const POSTabItem = memo(function POSTabItem({
     >
       <TabsTrigger
         aria-label={fullTitle}
-        className={`h-7 min-w-0 flex-1 justify-start rounded-none border border-b-0 px-2 text-left text-foreground shadow-none after:hidden focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 focus-visible:ring-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=inactive]:bg-transparent ${
+        className={`h-7 min-w-0 flex-1 justify-start rounded-none border border-b-0 px-0 text-left text-foreground shadow-none after:hidden focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 focus-visible:ring-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=inactive]:bg-transparent ${
           isActive
-            ? 'rounded-t-lg border-background pl-2 pr-2 transition-none'
+            ? 'rounded-t-lg border-background px-0 transition-none'
             : 'border-transparent transition-colors duration-200 hover:z-20 hover:rounded-md hover:bg-border data-[state=inactive]:hover:bg-border'
         }`}
         style={{ fontSize: '0.75rem' }}
@@ -91,7 +89,7 @@ const POSTabItem = memo(function POSTabItem({
         value={String(tab.id)}
       >
         <span
-          className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden"
+          className="flex min-w-0 flex-1 items-center overflow-hidden"
           style={{
             maskImage: isOverflowing
               ? 'linear-gradient(to right, black calc(100% - 0.75rem), transparent 100%)'
@@ -100,11 +98,11 @@ const POSTabItem = memo(function POSTabItem({
         >
           <FileText
             aria-hidden="true"
-            className="shrink-0"
+            className="mr-1 shrink-0"
             size="1rem"
             strokeWidth={1.75}
           />
-          <span className="shrink-0 whitespace-nowrap">{`#${tab.number}`}</span>
+          <span className="mr-1 shrink-0 whitespace-nowrap">{`#${tab.number}`}</span>
           <span
             ref={(element) => {
               if (element) titleElements.set(tab.id, element)
@@ -118,7 +116,7 @@ const POSTabItem = memo(function POSTabItem({
       </TabsTrigger>
       <button
         aria-label={`Fechar ${fullTitle}`}
-        className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-transparent text-secondary-foreground transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-transparent text-secondary-foreground transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
         onClick={() => onCloseTab(tab.id)}
         type="button"
       >
@@ -154,7 +152,6 @@ export function POSLayout() {
   const selectedProductCategory = usePOSTabsStore((state) => state.selectedProductCategory)
   const setSelectedProductCategory = usePOSTabsStore((state) => state.setSelectedProductCategory)
   const cashRegister = useCashRegister()
-  const tabsListElement = useRef<HTMLDivElement | null>(null)
   const tabElements = useRef(new Map<string, HTMLDivElement>())
   const titleElements = useRef(new Map<string, HTMLSpanElement>())
   const knownTabIds = useRef(new Set(tabs.map((tab) => tab.id)))
@@ -201,30 +198,13 @@ export function POSLayout() {
     return () => observer.disconnect()
   }, [tabs, selectedCustomer.name])
 
-  useEffect(() => {
-    if (activeTabId === null) return
-
-    const tabsList = tabsListElement.current
-    const tabElement = tabElements.current.get(activeTabId)
-    if (!tabsList || !tabElement) return
-
-    const tabsListRect = tabsList.getBoundingClientRect()
-    const tabRect = tabElement.getBoundingClientRect()
-
-    if (tabRect.left < tabsListRect.left) {
-      tabsList.scrollLeft -= tabsListRect.left - tabRect.left
-    } else if (tabRect.right > tabsListRect.right) {
-      tabsList.scrollLeft += tabRect.right - tabsListRect.right
-    }
-  }, [activeTabId, tabs.length])
-
   function handleAddTab() {
     const openTabCount = tabs.filter(
       (tab) => !closingTabIds.current.has(tab.id),
     ).length
 
     if (openTabCount >= MAX_POS_TABS) {
-      toast.info('Limite de 15 abas atingido', {
+      toast.info(`Limite de ${MAX_POS_TABS} abas atingido`, {
         description: 'Feche algumas abas para abrir uma nova.',
       })
       return
@@ -232,6 +212,10 @@ export function POSLayout() {
 
     addTab()
   }
+
+  const isTabLimitReached = tabs.filter(
+    (tab) => !closingTabIds.current.has(tab.id),
+  ).length >= MAX_POS_TABS
 
   const handleCloseTab = useCallback((tabId: string) => {
     const tabIndex = tabs.findIndex((tab) => tab.id === tabId)
@@ -290,40 +274,36 @@ export function POSLayout() {
         value={activeTabId === null ? '' : String(activeTabId)}
       >
       <div className="flex h-7 shrink-0 items-end gap-1 border-b border-background bg-muted px-0">
-        <ScrollArea
-          className="h-full min-w-0 flex-1"
-          orientation="horizontal"
-          viewportClassName="h-full"
-          viewportRef={tabsListElement}
+        <TabsList
+          aria-label="Abas do POS"
+          className="flex h-full min-w-0 flex-1 items-end justify-start gap-0 rounded-none border-0 bg-muted p-0 pl-2"
+          variant="line"
         >
-          <TabsList
-            aria-label="Abas do POS"
-            className="flex h-full w-max min-w-full shrink-0 items-end justify-start gap-0 rounded-none border-0 bg-muted p-0 pl-2"
-            variant="line"
-          >
-            {tabs.map((tab, index) => (
-              <POSTabItem
-                key={tab.id}
-                index={index}
-                isActive={tab.id === activeTabId}
-                isOverflowing={overflowingTabIds.has(tab.id)}
-                onCloseTab={handleCloseTab}
-                tab={tab}
-                tabCount={tabs.length}
-                tabElements={tabElements.current}
-                titleElements={titleElements.current}
-              />
-            ))}
+          {tabs.map((tab, index) => (
+            <POSTabItem
+              key={tab.id}
+              index={index}
+              isActive={tab.id === activeTabId}
+              isOverflowing={overflowingTabIds.has(tab.id)}
+              onCloseTab={handleCloseTab}
+              tab={tab}
+              tabCount={tabs.length}
+              tabElements={tabElements.current}
+              titleElements={titleElements.current}
+            />
+          ))}
+          <span className="shrink-0" title={isTabLimitReached ? `Limite de ${MAX_POS_TABS} abas` : undefined}>
             <button
+              aria-disabled={isTabLimitReached}
               aria-label="Criar nova aba POS"
-              className="ml-1 flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-secondary-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+              className={`ml-1 flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-secondary-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${isTabLimitReached ? 'cursor-not-allowed text-muted-foreground' : ''}`}
               onClick={handleAddTab}
               type="button"
             >
               <Plus aria-hidden="true" size="0.75rem" strokeWidth={1.75} />
             </button>
-          </TabsList>
-        </ScrollArea>
+          </span>
+        </TabsList>
       </div>
 
       {activeTabId !== null && (

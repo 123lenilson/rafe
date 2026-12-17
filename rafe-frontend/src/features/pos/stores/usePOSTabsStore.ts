@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import type { POSCartItem } from '@/features/pos/stores/usePOSCartStore'
 import type { POSDiscount } from '@/features/pos/utils/posCartFormatters'
 
+export const MAX_POS_TABS = 12
+
 export interface POSTab { id: string; number: number }
 export interface POSCustomer { name: string; nif: string }
 export const defaultPOSCustomer: POSCustomer = { name: 'Consumidor Final', nif: '50000000ABCD01' }
@@ -73,7 +75,7 @@ export const usePOSTabsStore = create<POSTabsState>((set, get) => ({
   itemPendingRemoval: null, isClearCartModalOpen: false,
   addTab: () => {
     const state = get()
-    if (state.tabs.length >= 15) return null
+    if (state.tabs.length >= MAX_POS_TABS) return null
     const number = state.nextVisibleNumber
     const tab = { id: `pos-tab-${crypto.randomUUID()}`, number }
     set({ ...state, ...activeTabTransition(tab.id), tabs: [...state.tabs, tab], nextVisibleNumber: number + 1, draftsByTabId: { ...state.draftsByTabId, [tab.id]: createDraft() } })

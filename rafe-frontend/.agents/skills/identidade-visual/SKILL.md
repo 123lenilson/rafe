@@ -136,6 +136,8 @@ O container externo do painel usa width proporcional ao ecrã em `vw`, com `min-
 - Sidebar fixa à esquerda com navegação por módulos, sempre visível em desktop.
 - Área de conteúdo principal ocupa o resto do ecrã, com `max-width` definido, nunca colada às margens do ecrã em resoluções largas.
 - Painéis de detalhe (Sheet/Drawer) entram como sobreposição lateral, nunca substituem o conteúdo principal.
+Largura máxima da aba de factura do POS: 10rem (é o que já está em uso).
+Largura mínima da aba de factura do POS (só o botão de fechar): 2rem
 
 ## 6. Interacção e Menus (inspirado no Square)
 
