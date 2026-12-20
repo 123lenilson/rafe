@@ -27,3 +27,15 @@ rodar e verificar apenas relendo o código.
 - Indicar que página/rota o utilizador deve abrir para conferir
 - Nunca afirmar "testei visualmente" ou "confirmei no browser"
 - Se algo só se confirma a correr, dizê-lo e deixar a decisão ao utilizador
+
+Preservar comportamento existente. Antes de alterar um componente partilhado, o plano
+lista os comportamentos desse componente que NÃO podem mudar (foco automático,
+medição de layout, animações, ordem dos itens, etc.). Ao migrar um componente para
+uma nova fonte de dados, muda-se só a fonte de dados; a lógica de medição, animação e
+foco só se altera se o plano o disser e eu aprovar.
+
+Âmbito. Só se alteram os ficheiros do plano aprovado. No fim de cada tarefa, mostra
+git diff --stat e justifica cada ficheiro. Se foi preciso mexer num ficheiro fora do
+plano, diz porquê antes de o alterar.
+
+Bug corrigido = linha nova na lista de regressão (docs/regression-checklist.md).

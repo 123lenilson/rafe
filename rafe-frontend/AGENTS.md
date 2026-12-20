@@ -16,6 +16,13 @@ Se uma skill não existir ou não abrir, para e avisa-me. Não adivinhes as regr
   Resumo: nunca rodar dev/build nem verificar a interface por browser ou
   screenshots; o utilizador valida no navegador. Só `tsc --noEmit`, lint e
   releitura do código são permitidos.
+  - Lista de regressão: antes de planear ou alterar código, lê em
+  `docs/regression-checklist.md` as secções das áreas que a tarefa toca (painéis,
+  carrinho, pagamentos, abas, etc.). Se o ficheiro não existir, para e avisa-me.
+  No plano, indica quais linhas dessas secções podem ser afectadas e como as vais
+  preservar. No fim da tarefa, termina com a lista "Linhas a testar": as linhas que
+  a alteração pode ter afectado, para eu verificar no navegador. Se corrigires um
+  bug, propõe em texto uma linha nova para a lista; não a escrevas sem aprovação.
 
 ## Escopo estrito de implementação
 Estas regras são obrigatórias para qualquer tarefa, visual ou não, em qualquer ficheiro do projecto.
@@ -27,6 +34,9 @@ Estas regras são obrigatórias para qualquer tarefa, visual ou não, em qualque
 
 ## Plano e aprovação antes de codificar
 Para as tarefas abaixo, apresenta primeiro um plano e espera a minha aprovação explícita antes de alterar qualquer código. É obrigatório se a tarefa:
+O plano deve ser curto: ficheiros que vais tocar, abordagem em poucas linhas, o que
+NÃO vais tocar (incluindo as linhas da lista de regressão que preservas), e dúvidas
+se existirem.
 - Altera 3 ou mais ficheiros, ou cria ficheiros, pastas, componentes, hooks ou stores novos.
 - Altera a estrutura de estado (stores Zustand, query keys do TanStack Query) ou tipos partilhados.
 - Apaga, move ou renomeia ficheiros.

@@ -36,6 +36,11 @@ Todas as regras aqui são **mandatórias**, não sugestões. Se uma tarefa pedid
 - `useState` local continua permitido apenas para estado que não sai do próprio componente (ex: um input de formulário isolado).
 - Nunca duplicar a mesma fonte de verdade em dois `useState` separados em componentes diferentes. Se dois componentes precisam do mesmo dado, ele sobe para Zustand ou vem do TanStack Query.
 - Formatadores e mappers (ex: moeda em Kwanza, datas) são sempre funções puras, isoladas em ficheiros próprios (ex: `cashHistoryFormatters.ts`), nunca misturadas na camada de UI.
+Estado de interface vs dados. Estado de interface (painel aberto, campo em edição,
+diálogo, pesquisa, teclado) NUNCA vai para uma store global sem declarar QUANDO morre
+(ao trocar de aba, ao sair do ecrã, ao fazer logout) e implementar essa reposição.
+Por omissão, estado de interface é local ao componente (useState). Uma store global
+sobrevive à navegação.
 
 ### Regras de uso do Zustand
 
