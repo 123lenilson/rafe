@@ -128,6 +128,8 @@ Regra de decisão: o valor pertence à **moldura** (shell) ou ao **conteúdo**?
 - Área principal do POS: divisão 53/47 entre o contentor de produtos e o contentor de pagamento (`53fr`/`47fr`)
 - Contentor de pagamento do POS: divisão 60/40 entre o contentor de carrinho e o contentor de valores (`60fr`/`40fr`)
 - Contentor de carrinho do POS: divisão vertical 80/20 entre a área do carrinho e o Order Summary (`80fr`/`20fr`)
+- Largura máxima da aba de factura do POS: `10rem` (é o que já está em uso).
+- Largura mínima da aba de factura do POS (só o botão de fechar): `2rem`
 
 ### Containers de painel (Sheet/Drawer/Modal)
 O container externo do painel usa width proporcional ao ecrã em `vw`, com `min-width` e `max-width` em `px` (ex: `sm:!w-[45vw] sm:!min-w-[780px] sm:!max-w-[960px]`). O conteúdo interno do painel (grids, colunas, textos) tem `max-width` fixo em `px` e usa `mx-auto` quando necessário, para nunca esticar mesmo que o container externo cresça. Colunas internas de largura fixa (teclados numéricos, listas estreitas) mantêm sempre o seu `px` fixo, independentemente do container externo. Abaixo do breakpoint `sm`, o painel ocupa a largura total do ecrã, sem `min-width` — os valores em `px` do exemplo acima aplicam-se apenas a partir de `sm:`. Aplica-se a todos os Sheets, Drawers e Modals, actuais e futuros.
@@ -136,9 +138,6 @@ O container externo do painel usa width proporcional ao ecrã em `vw`, com `min-
 - Sidebar fixa à esquerda com navegação por módulos, sempre visível em desktop.
 - Área de conteúdo principal ocupa o resto do ecrã, com `max-width` definido, nunca colada às margens do ecrã em resoluções largas.
 - Painéis de detalhe (Sheet/Drawer) entram como sobreposição lateral, nunca substituem o conteúdo principal.
-Largura máxima da aba de factura do POS: 10rem (é o que já está em uso).
-Largura mínima da aba de factura do POS (só o botão de fechar): 2rem
-
 ## 6. Interacção e Menus (inspirado no Square)
 
 - Estados de botão seguem sempre a progressão: default → hover → active → disabled, cada um com mudança visual clara (não só opacidade).

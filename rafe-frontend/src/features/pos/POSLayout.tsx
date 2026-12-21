@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, FileText, Plus, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { useNavigate } from 'react-router-dom'
 import ClickSpark from '@/shared/components/ClickSpark'
 import { RippleButton } from '@/shared/components/ui/ripple-button'
 import { CashRegisterDrawer } from '@/features/pos/components/CashRegisterDrawer'
@@ -26,6 +27,17 @@ import {
   InputGroupInput,
 } from '@/shared/components/ui/input-group'
 import type { POSTab } from '@/features/pos/stores/usePOSTabsStore'
+import { hasDraftContent } from '@/features/pos/utils/posDraftUtils'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/shared/components/ui/alert-dialog'
 
 const MAX_POS_CONTENT_WIDTH = 'max-w-[125rem]'
 const POS_INVOICE_RECEIPT_ABBREVIATION = 'FR'
@@ -127,6 +139,7 @@ const POSTabItem = memo(function POSTabItem({
 })
 
 export function POSLayout() {
+  const navigate = useNavigate()
   const tabs = usePOSTabsStore((state) => state.tabs)
   const activeTabId = usePOSTabsStore((state) => state.activeTabId)
   const cartItems = usePOSTabsStore((state) => state.activeTabId ? state.draftsByTabId[state.activeTabId]?.items ?? EMPTY_ITEMS : EMPTY_ITEMS)
@@ -136,6 +149,7 @@ export function POSLayout() {
   const setActiveTab = usePOSTabsStore((state) => state.setActiveTab)
   const addTab = usePOSTabsStore((state) => state.addTab)
   const closeTab = usePOSTabsStore((state) => state.closeTab)
+  const resetTabsForExit = usePOSTabsStore((state) => state.resetTabsForExit)
   const updateActiveDraft = usePOSTabsStore((state) => state.updateActiveDraft)
   const selectedSummaryLink = usePOSTabsStore((state) => state.selectedSummaryLink)
   const setSelectedSummaryLink = usePOSTabsStore((state) => state.setSelectedSummaryLink)
@@ -159,6 +173,8 @@ export function POSLayout() {
   const [overflowingTabIds, setOverflowingTabIds] = useState<Set<string>>(
     () => new Set(),
   )
+  const [tabPendingCloseId, setTabPendingCloseId] = useState<string | null>(null)
+  const cancelCloseButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => () => {
     usePOSTabsStore.getState().resetInterfaceState()
@@ -221,7 +237,7 @@ export function POSLayout() {
     (tab) => !closingTabIds.current.has(tab.id),
   ).length >= MAX_POS_TABS
 
-  const handleCloseTab = useCallback((tabId: string) => {
+  const animateCloseTab = useCallback((tabId: string) => {
     const tabIndex = tabs.findIndex((tab) => tab.id === tabId)
     if (tabIndex === -1 || closingTabIds.current.has(tabId)) return
 
@@ -265,6 +281,65 @@ export function POSLayout() {
     ).onfinish = finishClosing
   }, [activeTabId, closeTab, setActiveTab, tabs])
 
+  const handleCloseTab = useCallback((tabId: string) => {
+    const tab = tabs.find((currentTab) => currentTab.id === tabId)
+    if (!tab || closingTabIds.current.has(tabId)) return
+
+    const draft = usePOSTabsStore.getState().draftsByTabId[tabId]
+    if (tabs.length === 1 || (draft && hasDraftContent(draft))) {
+      setTabPendingCloseId(tabId)
+      return
+    }
+
+    animateCloseTab(tabId)
+  }, [animateCloseTab, tabs])
+
+  const pendingTab = tabs.find((tab) => tab.id === tabPendingCloseId) ?? null
+  const pendingDraft = usePOSTabsStore((state) =>
+    tabPendingCloseId ? state.draftsByTabId[tabPendingCloseId] : undefined,
+  )
+  const isLastTabPending = pendingTab !== null && tabs.length === 1
+  const pendingHasContent = pendingDraft ? hasDraftContent(pendingDraft) : false
+  const pendingCustomerName = pendingDraft?.customer.name.trim()
+  const pendingCustomer =
+    !pendingCustomerName || pendingCustomerName === defaultPOSCustomer.name
+      ? 'Consumidor final'
+      : pendingCustomerName
+  const pendingTitle = pendingTab
+    ? `#${pendingTab.number} ${POS_INVOICE_RECEIPT_ABBREVIATION} - ${pendingCustomer}`
+    : ''
+  const pendingSummary = pendingDraft
+    ? [
+        pendingDraft.items.length > 0
+          ? `${pendingDraft.items.length} ${pendingDraft.items.length === 1 ? 'produto' : 'produtos'} no carrinho`
+          : null,
+        pendingDraft.customer.name.trim() !== defaultPOSCustomer.name ||
+        pendingDraft.customer.nif !== defaultPOSCustomer.nif
+          ? 'cliente seleccionado'
+          : null,
+        pendingDraft.discount ? 'desconto aplicado' : null,
+        pendingDraft.observation.trim() ? 'observação preenchida' : null,
+        calculatePaymentTotalInCents(pendingDraft.paymentAmounts) !== 0
+          ? 'valores de pagamento registados'
+          : null,
+      ].filter(Boolean).join(', ')
+    : ''
+
+  function handleConfirmPendingClose() {
+    if (!pendingTab) return
+
+    if (isLastTabPending) {
+      resetTabsForExit()
+      setTabPendingCloseId(null)
+      navigate('/dashboard')
+      return
+    }
+
+    const tabId = pendingTab.id
+    setTabPendingCloseId(null)
+    animateCloseTab(tabId)
+  }
+
   return (
     <ClickSpark>
       <CashRegisterDrawer
@@ -272,6 +347,52 @@ export function POSLayout() {
         onOpenChange={setIsCashRegisterDrawerOpen}
         open={isCashRegisterDrawerOpen}
       />
+      <AlertDialog
+        onOpenChange={(open) => {
+          if (!open) setTabPendingCloseId(null)
+        }}
+        open={tabPendingCloseId !== null}
+      >
+        <AlertDialogContent
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            cancelCloseButtonRef.current?.focus()
+          }}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {isLastTabPending
+                ? pendingHasContent
+                  ? `Fechar ${pendingTitle} e sair do POS?`
+                  : 'Sair do POS?'
+                : `Fechar ${pendingTitle}?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {isLastTabPending
+                ? pendingHasContent
+                  ? `Os dados deste rascunho serão perdidos: ${pendingSummary}.`
+                  : 'Esta é a última aba aberta. Quer voltar à página inicial? O caixa ficará como está.'
+                : `Será perdido: ${pendingSummary}.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel ref={cancelCloseButtonRef}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className={pendingHasContent ? 'border-destructive bg-background text-destructive hover:bg-background hover:text-destructive' : undefined}
+              onClick={handleConfirmPendingClose}
+              variant={pendingHasContent ? 'destructive' : 'default'}
+            >
+              {isLastTabPending
+                ? pendingHasContent
+                  ? 'Descartar e sair'
+                  : 'Sair do POS'
+                : 'Fechar aba'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <Tabs
         className="fixed inset-0 flex flex-col gap-0 overflow-hidden bg-background"
         onValueChange={(value) => setActiveTab(value || null)}

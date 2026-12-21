@@ -38,6 +38,7 @@ interface POSTabsState {
   addTab: () => POSTab | null
   setActiveTab: (id: string | null) => void
   closeTab: (id: string) => void
+  resetTabsForExit: () => void
   setProductSearchTerm: (value: string) => void
   setSelectedProductCategory: (value: string) => void
   updateActiveDraft: (update: (draft: POSDraft) => POSDraft) => void
@@ -93,6 +94,15 @@ export const usePOSTabsStore = create<POSTabsState>((set, get) => ({
       return { ...state, ...activeTabTransition(nextActiveTab?.id ?? null), tabs, draftsByTabId }
     }
     return { tabs, draftsByTabId }
+  }),
+  resetTabsForExit: () => set((state) => {
+    const tab = { id: `pos-tab-${crypto.randomUUID()}`, number: state.nextVisibleNumber }
+    return {
+      ...activeTabTransition(tab.id),
+      tabs: [tab],
+      nextVisibleNumber: state.nextVisibleNumber + 1,
+      draftsByTabId: { [tab.id]: createDraft() },
+    }
   }),
   setProductSearchTerm: (productSearchTerm) => set({ productSearchTerm }),
   setSelectedProductCategory: (selectedProductCategory) => set({ selectedProductCategory }),
