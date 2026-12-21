@@ -4,7 +4,7 @@ import type { POSDiscount } from '@/features/pos/utils/posCartFormatters'
 
 export const MAX_POS_TABS = 12
 
-export interface POSTab { id: string; number: number }
+export interface POSTab { id: string }
 export interface POSCustomer { name: string; nif: string }
 export const defaultPOSCustomer: POSCustomer = { name: 'Consumidor Final', nif: '50000000ABCD01' }
 export interface POSDraft {
@@ -22,7 +22,6 @@ const createDraft = (): POSDraft => ({ items: [], discount: null, paymentAmounts
 interface POSTabsState {
   tabs: POSTab[]
   activeTabId: string | null
-  nextVisibleNumber: number
   draftsByTabId: Record<string, POSDraft>
   productSearchTerm: string
   selectedProductCategory: string
@@ -68,8 +67,8 @@ function activeTabTransition(activeTabId: string | null) {
   }
 }
 export const usePOSTabsStore = create<POSTabsState>((set, get) => ({
-  tabs: [{ id: 'pos-tab-1', number: 1 }],
-  activeTabId: 'pos-tab-1', nextVisibleNumber: 2,
+  tabs: [{ id: 'pos-tab-1' }],
+  activeTabId: 'pos-tab-1',
   draftsByTabId: { 'pos-tab-1': createDraft() },
   productSearchTerm: '', selectedProductCategory: 'Todos',
   activeEditableField: null, keypadEntryStarted: false, lastAddedId: null, lastAddedAt: null,
@@ -78,9 +77,8 @@ export const usePOSTabsStore = create<POSTabsState>((set, get) => ({
   addTab: () => {
     const state = get()
     if (state.tabs.length >= MAX_POS_TABS) return null
-    const number = state.nextVisibleNumber
-    const tab = { id: `pos-tab-${crypto.randomUUID()}`, number }
-    set({ ...state, ...activeTabTransition(tab.id), tabs: [...state.tabs, tab], nextVisibleNumber: number + 1, draftsByTabId: { ...state.draftsByTabId, [tab.id]: createDraft() } })
+    const tab = { id: `pos-tab-${crypto.randomUUID()}` }
+    set({ ...state, ...activeTabTransition(tab.id), tabs: [...state.tabs, tab], draftsByTabId: { ...state.draftsByTabId, [tab.id]: createDraft() } })
     return tab
   },
   setActiveTab: (activeTabId) => set((state) => activeTabId === state.activeTabId ? state : activeTabTransition(activeTabId)),
@@ -96,11 +94,10 @@ export const usePOSTabsStore = create<POSTabsState>((set, get) => ({
     return { tabs, draftsByTabId }
   }),
   resetTabsForExit: () => set((state) => {
-    const tab = { id: `pos-tab-${crypto.randomUUID()}`, number: state.nextVisibleNumber }
+    const tab = { id: `pos-tab-${crypto.randomUUID()}` }
     return {
       ...activeTabTransition(tab.id),
       tabs: [tab],
-      nextVisibleNumber: state.nextVisibleNumber + 1,
       draftsByTabId: { [tab.id]: createDraft() },
     }
   }),

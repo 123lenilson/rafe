@@ -73,7 +73,8 @@ const POSTabItem = memo(function POSTabItem({
     !trimmedCustomerName || trimmedCustomerName === defaultPOSCustomer.name
       ? 'Consumidor final'
       : trimmedCustomerName
-  const fullTitle = `#${tab.number} ${POS_INVOICE_RECEIPT_ABBREVIATION} - ${customerName}`
+  const positionalNumber = index + 1
+  const fullTitle = `#${positionalNumber} ${POS_INVOICE_RECEIPT_ABBREVIATION} - ${customerName}`
 
   return (
     <div
@@ -114,7 +115,7 @@ const POSTabItem = memo(function POSTabItem({
             size="1rem"
             strokeWidth={1.75}
           />
-          <span className="mr-1 shrink-0 whitespace-nowrap">{`#${tab.number}`}</span>
+          <span className="mr-1 shrink-0 whitespace-nowrap">{`#${positionalNumber}`}</span>
           <span
             ref={(element) => {
               if (element) titleElements.set(tab.id, element)
@@ -295,6 +296,10 @@ export function POSLayout() {
   }, [animateCloseTab, tabs])
 
   const pendingTab = tabs.find((tab) => tab.id === tabPendingCloseId) ?? null
+  const pendingTabIndex = pendingTab
+    ? tabs.findIndex((tab) => tab.id === pendingTab.id)
+    : -1
+  const pendingTabNumber = pendingTabIndex >= 0 ? pendingTabIndex + 1 : null
   const pendingDraft = usePOSTabsStore((state) =>
     tabPendingCloseId ? state.draftsByTabId[tabPendingCloseId] : undefined,
   )
@@ -305,8 +310,8 @@ export function POSLayout() {
     !pendingCustomerName || pendingCustomerName === defaultPOSCustomer.name
       ? 'Consumidor final'
       : pendingCustomerName
-  const pendingTitle = pendingTab
-    ? `#${pendingTab.number} ${POS_INVOICE_RECEIPT_ABBREVIATION} - ${pendingCustomer}`
+  const pendingTitle = pendingTab && pendingTabNumber !== null
+    ? `#${pendingTabNumber} ${POS_INVOICE_RECEIPT_ABBREVIATION} - ${pendingCustomer}`
     : ''
   const pendingSummary = pendingDraft
     ? [
