@@ -14,6 +14,7 @@ module.exports = {
         background: "var(--background)",
         foreground: "var(--foreground)",
         primary: "var(--primary)",
+        tooltip: "var(--tooltip)",
         "primary-foreground": "var(--primary-foreground)",
         secondary: "var(--secondary)",
         "secondary-foreground": "var(--secondary-foreground)",

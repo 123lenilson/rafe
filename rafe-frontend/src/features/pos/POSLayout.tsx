@@ -17,6 +17,11 @@ import {
 } from '@/features/pos/utils/posCartFormatters'
 import { POSSummaryNavigation } from '@/features/pos/components/POSSummaryNavigation'
 import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/shared/components/ui/hover-card'
+import {
   Tabs,
   TabsContent,
   TabsList,
@@ -43,6 +48,28 @@ const MAX_POS_CONTENT_WIDTH = 'max-w-[125rem]'
 const POS_INVOICE_RECEIPT_ABBREVIATION = 'FR'
 const EMPTY_ITEMS: never[] = []
 const EMPTY_PAYMENTS: Record<string, string> = {}
+
+function POSTabDraftSummary({ tabId }: { tabId: string }) {
+  const items = usePOSTabsStore(
+    (state) => state.draftsByTabId[tabId]?.items ?? EMPTY_ITEMS,
+  )
+  const discount = usePOSTabsStore(
+    (state) => state.draftsByTabId[tabId]?.discount ?? null,
+  )
+
+  if (items.length === 0) {
+    return <p className="text-[0.6875rem] font-normal leading-[0.875rem] text-background opacity-70 dark:text-foreground">Factura vazia</p>
+  }
+
+  const productLabel = items.length === 1 ? 'produto' : 'produtos'
+  const total = calculateCartSummary(items, discount).totalAPagarFormatted
+
+  return (
+    <p className="text-[0.6875rem] font-normal leading-[0.875rem] text-background opacity-70 dark:text-foreground">
+      {items.length} {productLabel} · {total}
+    </p>
+  )
+}
 
 interface POSTabItemProps {
   tab: POSTab
@@ -83,53 +110,74 @@ const POSTabItem = memo(function POSTabItem({
         else tabElements.delete(tab.id)
       }}
       data-active={isActive}
-      className={`pos-tab group/tab relative flex h-7 min-w-8 max-w-40 basis-40 items-center ${
+      className={`pos-tab group group/tab relative isolate flex h-9 min-w-8 max-w-40 basis-40 items-center ${
         isActive
           ? '-mb-px z-30 rounded-t-lg bg-background before:absolute before:bottom-px before:right-full before:h-2 before:w-2 before:bg-[radial-gradient(circle_at_top_left,transparent_0.5rem,var(--background)_0.5rem)] after:absolute after:bottom-px after:left-full after:h-2 after:w-2 after:bg-[radial-gradient(circle_at_top_right,transparent_0.5rem,var(--background)_0.5rem)]'
           : `z-0 bg-transparent hover:z-20 ${index < tabCount - 1 ? 'after:absolute after:-right-px after:top-1/2 after:h-4 after:w-px after:-translate-y-1/2 after:bg-border hover:after:hidden has-[+_.pos-tab:hover]:after:hidden has-[+_.pos-tab[data-active=true]]:after:hidden' : ''}`
       }`}
       role="presentation"
     >
-      <TabsTrigger
-        aria-label={fullTitle}
-        className={`h-7 min-w-0 flex-1 justify-start rounded-none border border-b-0 px-0 text-left text-foreground shadow-none after:hidden focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 focus-visible:ring-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=inactive]:bg-transparent ${
-          isActive
-            ? 'rounded-t-lg border-background px-0 transition-none'
-            : 'border-transparent transition-colors duration-200 hover:z-20 hover:rounded-md hover:bg-border data-[state=inactive]:hover:bg-border'
-        }`}
-        style={{ fontSize: '0.75rem' }}
-        title={fullTitle}
-        value={String(tab.id)}
-      >
+      {!isActive && (
         <span
-          className="flex min-w-0 flex-1 items-center overflow-hidden"
-          style={{
-            maskImage: isOverflowing
-              ? 'linear-gradient(to right, black calc(100% - 0.75rem), transparent 100%)'
-              : undefined,
-          }}
-        >
-          <FileText
-            aria-hidden="true"
-            className="mr-1 shrink-0"
-            size="1rem"
-            strokeWidth={1.75}
-          />
-          <span className="mr-1 shrink-0 whitespace-nowrap">{`#${positionalNumber}`}</span>
-          <span
-            ref={(element) => {
-              if (element) titleElements.set(tab.id, element)
-              else titleElements.delete(tab.id)
-            }}
-            className="min-w-0 flex-1 overflow-hidden whitespace-nowrap"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-1 inset-y-1 z-0 rounded-md bg-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-10"
+        />
+      )}
+      <HoverCard closeDelay={100} openDelay={350}>
+        <HoverCardTrigger asChild>
+          <TabsTrigger
+            aria-label={fullTitle}
+            className={`relative z-10 h-9 min-w-0 flex-1 justify-start rounded-none border border-b-0 px-0 text-left text-foreground shadow-none after:hidden focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 focus-visible:ring-0 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=inactive]:bg-transparent ${
+              isActive
+                ? 'rounded-t-lg border-background px-0 transition-none'
+                : 'border-transparent transition-colors duration-200 hover:z-20 hover:bg-transparent data-[state=inactive]:hover:bg-transparent'
+            }`}
+            style={{ fontSize: '0.75rem' }}
+            value={String(tab.id)}
           >
-            {`${POS_INVOICE_RECEIPT_ABBREVIATION} - ${customerName}`}
-          </span>
-        </span>
-      </TabsTrigger>
+            <span
+              className="flex min-w-0 flex-1 items-center overflow-hidden"
+              style={{
+                maskImage: isOverflowing
+                  ? 'linear-gradient(to right, black calc(100% - 0.75rem), transparent 100%)'
+                  : undefined,
+              }}
+            >
+              <FileText
+                aria-hidden="true"
+                className="ml-2 mr-1 shrink-0"
+                size="1rem"
+                strokeWidth={1.75}
+              />
+              <span className="mr-1 shrink-0 whitespace-nowrap">{`#${positionalNumber}`}</span>
+              <span
+                ref={(element) => {
+                  if (element) titleElements.set(tab.id, element)
+                  else titleElements.delete(tab.id)
+                }}
+                className="min-w-0 flex-1 overflow-hidden whitespace-nowrap"
+              >
+                {`${POS_INVOICE_RECEIPT_ABBREVIATION} - ${customerName}`}
+              </span>
+            </span>
+          </TabsTrigger>
+        </HoverCardTrigger>
+        <HoverCardContent
+          align="start"
+          className="w-fit rounded-lg border border-transparent bg-tooltip px-2 py-1 text-background shadow-md ring-0 outline-none"
+          side="bottom"
+        >
+          <div className="flex flex-col gap-1">
+            <p className="text-xs font-medium leading-4 text-background dark:text-foreground">
+              {fullTitle}
+            </p>
+            <POSTabDraftSummary tabId={tab.id} />
+          </div>
+        </HoverCardContent>
+      </HoverCard>
       <button
         aria-label={`Fechar ${fullTitle}`}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-transparent text-secondary-foreground transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+        className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-transparent text-secondary-foreground outline-none transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 focus-visible:ring-0"
         onClick={() => onCloseTab(tab.id)}
         type="button"
       >
@@ -403,7 +451,7 @@ export function POSLayout() {
         onValueChange={(value) => setActiveTab(value || null)}
         value={activeTabId === null ? '' : String(activeTabId)}
       >
-      <div className="flex h-7 shrink-0 items-end gap-1 border-b border-background bg-muted px-0">
+      <div className="flex h-9 shrink-0 items-end gap-1 border-b border-background bg-muted px-0">
         <TabsList
           aria-label="Abas do POS"
           className="flex h-full min-w-0 flex-1 items-end justify-start gap-0 rounded-none border-0 bg-muted p-0 pl-2"
@@ -426,11 +474,21 @@ export function POSLayout() {
             <button
               aria-disabled={isTabLimitReached}
               aria-label="Criar nova aba POS"
-              className={`ml-1 flex h-8 w-8 shrink-0 self-center items-center justify-center rounded-full text-secondary-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${isTabLimitReached ? 'cursor-not-allowed text-muted-foreground' : ''}`}
+              className={`group relative ml-1 flex h-7 w-7 shrink-0 self-center items-center justify-center rounded-full text-secondary-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 focus-visible:ring-0 ${isTabLimitReached ? 'cursor-not-allowed text-muted-foreground' : ''}`}
               onClick={handleAddTab}
+              disabled={isTabLimitReached}
               type="button"
             >
-              <Plus aria-hidden="true" size="0.75rem" strokeWidth={1.75} />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-full bg-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-10 group-disabled:opacity-0"
+              />
+              <Plus
+                aria-hidden="true"
+                className="relative z-10"
+                size="0.75rem"
+                strokeWidth={1.75}
+              />
             </button>
           </span>
         </TabsList>

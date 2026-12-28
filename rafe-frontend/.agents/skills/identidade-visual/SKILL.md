@@ -24,6 +24,7 @@ Paleta 100% neutra — sem azul, sem laranja. Preto como única cor de acção.
 | `--foreground` / `--primary` | `#101010` | Texto principal, botões primários, ícones activos |
 | `--primary-hover` | `#212126` | Hover em botões pretos |
 | `--primary-active` | `#000000` | Estado pressed/activo |
+| `--tooltip` | `oklch(0.38 0 0)` | Superfície oficial para tooltips e legendas informativas escuras; `--primary` fica reservado a acções e selecção |
 | `--background` | `#FFFFFF` | Fundo principal |
 | `--muted` | `#F6F6F6` | Superfícies secundárias (sidebar clara, secções alternadas) |
 | `--border` | `#EDEDED` | Bordas de cards, inputs, divisores |
