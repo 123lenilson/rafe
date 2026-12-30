@@ -22,7 +22,7 @@ export function POSPaymentEntry({
   return (
     <div className="mt-2 flex shrink-0 flex-col gap-2">
       <div
-        className={`[&>div]:bg-border transition-opacity duration-150 ${
+        className={`[&>div]:bg-panel transition-opacity duration-150 ${
           activePaymentMethod === null ? 'pointer-events-none opacity-40' : 'opacity-100'
         }`}
       >

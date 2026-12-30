@@ -67,7 +67,7 @@ export function POSActivePagePopover({
             {posNavigationItems.map((item) => (
               <button
                 aria-current={item.isActive ? 'page' : undefined}
-                className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm px-2 py-2 text-left text-xs text-foreground hover:bg-border focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${item.isActive ? 'bg-border font-medium' : ''}`}
+                className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm px-2 py-2 text-left text-xs text-foreground hover:bg-panel focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${item.isActive ? 'bg-panel font-medium' : ''}`}
                 key={item.label}
                 onClick={item.label === 'Home' ? () => navigate('/dashboard') : undefined}
                 type="button"

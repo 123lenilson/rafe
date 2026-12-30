@@ -554,7 +554,7 @@ export function POSLayout() {
                   className="grid min-h-0 min-w-0 flex-1 gap-2"
                   style={{ gridTemplateColumns: '60fr 40fr' }}
                 >
-                  <div className="min-h-0 min-w-0 rounded-t-2xl bg-border px-2 pt-1">
+                  <div className="min-h-0 min-w-0 rounded-t-2xl bg-panel px-2 pt-1">
                     <POSCheckoutCart
                       onEditDiscount={() => {
                         requestDiscountEdit()
@@ -563,7 +563,7 @@ export function POSLayout() {
                       selectedCustomer={selectedCustomer}
                     />
                   </div>
-                  <div className="min-h-0 min-w-0 rounded-t-2xl bg-border px-2 pt-1">
+                  <div className="min-h-0 min-w-0 rounded-t-2xl bg-panel px-2 pt-1">
                     <POSPaymentMethods
                       formatDisplayValue={cashRegister.formatDisplayValue}
                       totalAPagarInCents={cartSummary.totalAPagarInCents}

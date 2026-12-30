@@ -111,8 +111,8 @@ export function POSProductActionsPopover({
       <PopoverTrigger asChild>
         <button
           aria-label={`Mais opções para ${item.name}`}
-          className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm leading-none text-foreground hover:bg-border ${
-            isOpen ? 'bg-border' : ''
+          className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm leading-none text-foreground hover:bg-panel ${
+            isOpen ? 'bg-panel' : ''
           }`}
           onClick={() => {
             actionOnOpen.current = 'Desconto'
@@ -144,7 +144,7 @@ export function POSProductActionsPopover({
                     <button
                       aria-pressed={isActive}
                       className={`flex w-full items-center gap-1 whitespace-nowrap rounded-sm px-2 py-2 text-left text-xs text-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${
-                        isActive ? 'bg-border font-medium' : 'hover:bg-border'
+                        isActive ? 'bg-panel font-medium' : 'hover:bg-panel'
                       }`}
                       onClick={() => setActiveAction(action)}
                       type="button"

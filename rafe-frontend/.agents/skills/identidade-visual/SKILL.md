@@ -25,10 +25,12 @@ Paleta 100% neutra — sem azul, sem laranja. Preto como única cor de acção.
 | `--primary-hover` | `#212126` | Hover em botões pretos |
 | `--primary-active` | `#000000` | Estado pressed/activo |
 | `--tooltip` | `oklch(0.38 0 0)` | Superfície oficial para tooltips e legendas informativas escuras; `--primary` fica reservado a acções e selecção |
-| `--background` | `#FFFFFF` | Fundo principal |
-| `--muted` | `#F6F6F6` | Superfícies secundárias (sidebar clara, secções alternadas) |
+| `--background` | `oklch(1 0 0)` | Fundo principal |
+| `--muted` | `#F8F7F4` | Superfícies secundárias (sidebar clara, secções alternadas) |
+| `--panel` | `#E0DDD6` | Superfície padrão dos painéis do POS, incluindo carrinho e pagamentos |
 | `--canvas` | `#F2F0EC` | Chão da aplicação; exclusivo das superfícies de fundo, enquanto `--muted` fica reservado para superfícies internas de cards e chips |
-| `--border` | `#EDEDED` | Bordas de cards, inputs, divisores |
+| `--border` | `#D5D1C9` | Bordas de cards, inputs e divisores; não usar como preenchimento de superfícies |
+| `--sidebar-accent` | `#EAE7E1` | Superfície de destaque da sidebar |
 | `--secondary-foreground` | `#575757` | Texto secundário, labels, texto de apoio |
 | `--muted-foreground` | `#A3A3A3` | Texto terciário, placeholders, disabled |
 

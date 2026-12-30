@@ -297,7 +297,7 @@ export function POSCheckoutCart({
         className="shrink-0 rounded-md bg-muted p-1"
       >
         <div className="flex min-w-0 items-start gap-2">
-          <span className="flex shrink-0 self-stretch items-center rounded-sm bg-border px-2 py-1 text-[0.625rem] font-semibold leading-3 tracking-wider text-foreground">
+          <span className="flex shrink-0 self-stretch items-center rounded-sm bg-panel px-2 py-1 text-[0.625rem] font-semibold leading-3 tracking-wider text-foreground">
             {customerInitials}
           </span>
           <div className="min-w-0 flex-1">
@@ -340,7 +340,7 @@ export function POSCheckoutCart({
                 </button>
               </div>
               <ScrollArea
-                className="min-h-0 w-full flex-1 self-stretch bg-border"
+                className="min-h-0 w-full flex-1 self-stretch bg-panel"
                 viewportRef={viewportRef}
                 viewportOnScroll={handleCartViewportScroll}
               >
@@ -350,7 +350,7 @@ export function POSCheckoutCart({
                   className="relative flex min-w-0 items-start gap-2 rounded-md bg-muted p-1"
                   key={item.id}
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-border">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-panel">
                     <POSProductIllustration className="h-5 w-5 text-secondary-foreground" />
                   </span>
                   <div className="min-w-0 flex-1">

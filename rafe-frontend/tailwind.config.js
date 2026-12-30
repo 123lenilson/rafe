@@ -19,6 +19,7 @@ module.exports = {
         secondary: "var(--secondary)",
         "secondary-foreground": "var(--secondary-foreground)",
         muted: "var(--muted)",
+        panel: "var(--panel)",
         canvas: "var(--canvas)",
         "muted-foreground": "var(--muted-foreground)",
         border: "var(--border)",

@@ -47,8 +47,8 @@ export function NumericKeypad({
           }}
           rippleColor="#a1a1aa"
           className={`
-            py-3 text-[1.0625rem] border-[0.5px] border-zinc-200 rounded-lg bg-white
-            hover:bg-zinc-50/50 transition-colors font-semibold text-black 
+            py-3 text-[1.0625rem] border-[0.5px] border-zinc-200 rounded-lg bg-background
+            hover:bg-muted transition-colors font-semibold text-black 
             select-none cursor-pointer focus:outline-none ${key.className || ''}
             ${key.value === 'clear' && clearKeyDisabled ? 'disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground' : ''}
           `}

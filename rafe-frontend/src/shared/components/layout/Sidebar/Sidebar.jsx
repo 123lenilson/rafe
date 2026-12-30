@@ -74,7 +74,7 @@ export function CompanySelector({
     <div
       onClick={onClick}
       className={cn(
-        "flex flex-row items-center gap-3 bg-transparent rounded-lg cursor-pointer hover:bg-[#e4e4e7]/60 transition-all duration-300 ease-in-out",
+        "flex flex-row items-center gap-3 bg-transparent rounded-lg cursor-pointer hover:bg-sidebar-accent/60 transition-all duration-300 ease-in-out",
         state === 'collapsed' ? "p-2 justify-center" : "px-4 py-3 justify-between"
       )}
     >
@@ -192,8 +192,8 @@ export function AppSidebar() {
   }
 
   // Estilos de link activo e inactivo para botões principais (preto bold, fonte maior, padding vertical aumentado, transição super suave, cor #f0f0f0 e gap-4 para ícones)
-  const activeClass = "h-auto py-3 px-4 bg-[#e4e4e7] text-black font-bold text-sm hover:bg-[#e4e4e7] transition-all duration-300 ease-in-out gap-3 rounded-lg"
-  const inactiveClass = "h-auto py-3 px-4 text-zinc-800 font-bold text-sm hover:bg-[#e4e4e7]/60 transition-all duration-300 ease-in-out gap-3 rounded-lg"
+  const activeClass = "h-auto py-3 px-4 bg-sidebar-accent text-black font-bold text-sm hover:bg-sidebar-accent transition-all duration-300 ease-in-out gap-3 rounded-lg"
+  const inactiveClass = "h-auto py-3 px-4 text-zinc-800 font-bold text-sm hover:bg-sidebar-accent/60 transition-all duration-300 ease-in-out gap-3 rounded-lg"
 
   // Estilo para botões de categoria pai (com submenu) para manter a seta justificada à direita e habilitar animações group-hover/trigger isoladas
   const triggerClass = cn(inactiveClass, "w-full flex items-center justify-between group/trigger")
@@ -202,8 +202,8 @@ export function AppSidebar() {
   const getSubmenuClass = ({ isActive }) => cn(
     "w-full h-auto px-4 py-2 text-[0.8125rem] font-bold transition-all duration-300 ease-in-out block rounded-lg",
     isActive
-      ? "bg-[#e4e4e7] text-black hover:bg-[#e4e4e7]"
-      : "text-zinc-600 hover:text-black hover:bg-[#e4e4e7]/40"
+      ? "bg-sidebar-accent text-black hover:bg-sidebar-accent"
+      : "text-zinc-600 hover:text-black hover:bg-sidebar-accent/40"
   )
 
 
@@ -225,7 +225,7 @@ export function AppSidebar() {
             {state !== 'collapsed' ? (
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className="flex items-center gap-2 px-3 py-2 w-full max-w-xs rounded-full border border-transparent bg-[#e4e4e7]/60 text-gray-500 text-sm transition-all duration-300 hover:bg-[#e4e4e7]/60 active:border-black focus:border-black select-none cursor-pointer focus:outline-none"
+                className="flex items-center gap-2 px-3 py-2 w-full max-w-xs rounded-full border border-transparent bg-muted text-gray-500 text-sm transition-all duration-300 hover:bg-muted active:border-black focus:border-black select-none cursor-pointer focus:outline-none"
               >
                 <Search className="h-4 w-4 text-black shrink-0" />
                 <span className="flex-1 text-left">Pesquisar...</span>
@@ -234,7 +234,7 @@ export function AppSidebar() {
               <button
                 onClick={() => setIsSearchOpen(true)}
                 title="Pesquisar"
-                className="flex items-center justify-center h-9 w-9 rounded-full border border-transparent bg-[#e4e4e7]/60 text-gray-500 transition-all duration-300 hover:bg-[#e4e4e7]/60 active:border-black focus:border-black select-none shrink-0 cursor-pointer focus:outline-none"
+                className="flex items-center justify-center h-9 w-9 rounded-full border border-transparent bg-muted text-gray-500 transition-all duration-300 hover:bg-muted active:border-black focus:border-black select-none shrink-0 cursor-pointer focus:outline-none"
               >
                 <Search className="h-4 w-4 text-black shrink-0" />
               </button>
@@ -312,7 +312,7 @@ export function AppSidebar() {
               )}
             >
               <div className="min-h-0">
-                <SidebarMenuSub className="border-l border-zinc-200 ml-4 pl-2 gap-1">
+                <SidebarMenuSub className="border-l border-border ml-4 pl-2 gap-1">
                   <SidebarMenuSubItem>
                     <NavLink
                       to="/faturacao/orcamento"
@@ -379,7 +379,7 @@ export function AppSidebar() {
               )}
             >
               <div className="min-h-0">
-                <SidebarMenuSub className="border-l border-zinc-200 ml-4 pl-2 gap-1">
+                <SidebarMenuSub className="border-l border-border ml-4 pl-2 gap-1">
                   <SidebarMenuSubItem>
                     <NavLink
                       to="/produtos/listar"
@@ -430,7 +430,7 @@ export function AppSidebar() {
               )}
             >
               <div className="min-h-0">
-                <SidebarMenuSub className="border-l border-zinc-200 ml-4 pl-2 gap-1">
+                <SidebarMenuSub className="border-l border-border ml-4 pl-2 gap-1">
                   <SidebarMenuSubItem>
                     <NavLink
                       to="/financas/fluxo-caixa"
@@ -525,7 +525,7 @@ export function AppSidebar() {
               )}
             >
               <div className="min-h-0">
-                <SidebarMenuSub className="border-l border-zinc-200 ml-4 pl-2 gap-1">
+                <SidebarMenuSub className="border-l border-border ml-4 pl-2 gap-1">
                   <SidebarMenuSubItem>
                     <NavLink
                       to="/definicoes/metodos-pagamento"
@@ -573,13 +573,13 @@ export function AppSidebar() {
               <DropdownMenuTrigger asChild>
                 <div
                   className={cn(
-                    "flex flex-row items-center gap-3 bg-transparent rounded-lg cursor-pointer hover:bg-[#e4e4e7]/60 transition-all duration-300 ease-in-out w-full focus:outline-none select-none",
+                    "flex flex-row items-center gap-3 bg-transparent rounded-lg cursor-pointer hover:bg-sidebar-accent/60 transition-all duration-300 ease-in-out w-full focus:outline-none select-none",
                     state === 'collapsed' ? "p-2 justify-center" : "px-4 py-2 justify-between"
                   )}
                 >
                   <Avatar className="h-8 w-8 select-none shrink-0">
                     <AvatarImage src="" alt="Operador Rafe" />
-                    <AvatarFallback className="font-bold text-xs text-black bg-zinc-100 border border-zinc-200">OP</AvatarFallback>
+                    <AvatarFallback className="font-bold text-xs text-black bg-muted border border-border">OP</AvatarFallback>
                   </Avatar>
                   {state !== 'collapsed' && (
                     <>
@@ -596,31 +596,31 @@ export function AppSidebar() {
                 side={state === 'collapsed' ? "right" : "top"}
                 align="end"
                 sideOffset={12}
-                className="w-56 bg-white border border-zinc-200 text-black shadow-lg rounded-lg p-1 outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+                className="w-56 bg-background border border-border text-black shadow-lg rounded-lg p-1 outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
               >
                 <DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold text-zinc-500">
                   A minha conta
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-zinc-100 -mx-1 my-1 h-px" />
+                <DropdownMenuSeparator className="bg-border -mx-1 my-1 h-px" />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem className="flex items-center gap-2 px-2 py-1.5 text-xs font-light text-black rounded-md cursor-pointer hover:bg-[#f0f0f0] transition-all duration-150 ease-in-out focus:bg-[#f0f0f0] focus:text-black">
+                  <DropdownMenuItem className="flex items-center gap-2 px-2 py-1.5 text-xs font-light text-black rounded-md cursor-pointer hover:bg-sidebar-accent transition-all duration-150 ease-in-out focus:bg-sidebar-accent focus:text-black">
                     <User className="h-4 w-4 text-zinc-400 shrink-0" />
                     <span>O meu perfil</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="flex items-center gap-2 px-2 py-1.5 text-xs font-light text-black rounded-md cursor-pointer hover:bg-[#f0f0f0] transition-all duration-150 ease-in-out focus:bg-[#f0f0f0] focus:text-black" onSelect={() => navigate('/definicoes')}>
+                  <DropdownMenuItem className="flex items-center gap-2 px-2 py-1.5 text-xs font-light text-black rounded-md cursor-pointer hover:bg-sidebar-accent transition-all duration-150 ease-in-out focus:bg-sidebar-accent focus:text-black" onSelect={() => navigate('/definicoes')}>
                     <Settings className="h-4 w-4 text-zinc-400 shrink-0" />
                     <span>Definições</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="flex items-center gap-2 px-2 py-1.5 text-xs font-light text-black rounded-md cursor-pointer hover:bg-[#f0f0f0] transition-all duration-150 ease-in-out focus:bg-[#f0f0f0] focus:text-black">
+                  <DropdownMenuItem className="flex items-center gap-2 px-2 py-1.5 text-xs font-light text-black rounded-md cursor-pointer hover:bg-sidebar-accent transition-all duration-150 ease-in-out focus:bg-sidebar-accent focus:text-black">
                     <CreditCard className="h-4 w-4 text-zinc-400 shrink-0" />
                     <span>Subscrição & Faturamento</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="flex items-center gap-2 px-2 py-1.5 text-xs font-light text-black rounded-md cursor-pointer hover:bg-[#f0f0f0] transition-all duration-150 ease-in-out focus:bg-[#f0f0f0] focus:text-black">
+                  <DropdownMenuItem className="flex items-center gap-2 px-2 py-1.5 text-xs font-light text-black rounded-md cursor-pointer hover:bg-sidebar-accent transition-all duration-150 ease-in-out focus:bg-sidebar-accent focus:text-black">
                     <HelpCircle className="h-4 w-4 text-zinc-400 shrink-0" />
                     <span>Suporte & Ajuda</span>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
-                <DropdownMenuSeparator className="bg-zinc-100 -mx-1 my-1 h-px" />
+                <DropdownMenuSeparator className="bg-border -mx-1 my-1 h-px" />
                 <DropdownMenuItem variant="destructive" className="flex items-center gap-2 px-2 py-1.5 text-xs font-light text-red-600 rounded-md cursor-pointer hover:bg-red-50 hover:text-red-600 transition-all duration-150 ease-in-out focus:bg-red-50 focus:text-red-600">
                   <LogOut className="h-4 w-4 text-red-600 shrink-0" />
                   <span>Terminar Sessão</span>

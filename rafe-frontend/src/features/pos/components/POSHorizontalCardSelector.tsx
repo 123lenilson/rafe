@@ -79,7 +79,7 @@ export function POSHorizontalCardSelector({
               className={`inline-flex w-fit shrink-0 cursor-pointer items-center rounded-sm px-3 py-1 text-[0.6875rem] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 ${
                 isSelected
                   ? 'bg-primary text-background hover:bg-primary/90'
-                  : 'bg-muted text-foreground hover:bg-border'
+                  : 'bg-muted text-foreground hover:bg-panel'
               }`}
               key={item}
               onClick={() => onSelect(item)}
