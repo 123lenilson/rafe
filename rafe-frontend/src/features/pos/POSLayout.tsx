@@ -470,7 +470,7 @@ export function POSLayout() {
               titleElements={titleElements.current}
             />
           ))}
-          <span className="shrink-0" title={isTabLimitReached ? `Limite de ${MAX_POS_TABS} abas` : undefined}>
+          <span className="shrink-0 self-center" title={isTabLimitReached ? `Limite de ${MAX_POS_TABS} abas` : undefined}>
             <button
               aria-disabled={isTabLimitReached}
               aria-label="Criar nova aba POS"
