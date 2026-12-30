@@ -27,6 +27,7 @@ Paleta 100% neutra — sem azul, sem laranja. Preto como única cor de acção.
 | `--tooltip` | `oklch(0.38 0 0)` | Superfície oficial para tooltips e legendas informativas escuras; `--primary` fica reservado a acções e selecção |
 | `--background` | `#FFFFFF` | Fundo principal |
 | `--muted` | `#F6F6F6` | Superfícies secundárias (sidebar clara, secções alternadas) |
+| `--canvas` | `#F2F0EC` | Chão da aplicação; exclusivo das superfícies de fundo, enquanto `--muted` fica reservado para superfícies internas de cards e chips |
 | `--border` | `#EDEDED` | Bordas de cards, inputs, divisores |
 | `--secondary-foreground` | `#575757` | Texto secundário, labels, texto de apoio |
 | `--muted-foreground` | `#A3A3A3` | Texto terciário, placeholders, disabled |

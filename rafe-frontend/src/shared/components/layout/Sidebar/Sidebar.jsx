@@ -210,7 +210,7 @@ export function AppSidebar() {
 
 
   return (
-    <Sidebar className="border-none border-r-0 group-data-[side=left]:border-r-0 bg-transparent shadow-none">
+    <Sidebar className="border-none border-r-0 group-data-[side=left]:border-r-0 bg-sidebar shadow-none">
       {/* Cabeçalho do Sidebar - RAFE Brand */}
       <SidebarHeader className="pt-0 pb-1 px-3 bg-transparent">
         <div className="flex flex-col gap-2 w-full">

@@ -451,10 +451,10 @@ export function POSLayout() {
         onValueChange={(value) => setActiveTab(value || null)}
         value={activeTabId === null ? '' : String(activeTabId)}
       >
-      <div className="flex h-9 shrink-0 items-end gap-1 border-b border-background bg-muted px-0">
+      <div className="flex h-9 shrink-0 items-end gap-1 border-b border-background bg-canvas px-0">
         <TabsList
           aria-label="Abas do POS"
-          className="flex h-full min-w-0 flex-1 items-end justify-start gap-0 rounded-none border-0 bg-muted p-0 pl-2"
+          className="flex h-full min-w-0 flex-1 items-end justify-start gap-0 rounded-none border-0 bg-canvas p-0 pl-2"
           variant="line"
         >
           {tabs.map((tab, index) => (
@@ -512,7 +512,7 @@ export function POSLayout() {
               totalIliquidoInCents={cartSummary.iliquidoBeforeDiscountInCents}
             />
           </div>
-          <div className="flex min-h-0 w-full flex-1 rounded-t-2xl bg-muted">
+          <div className="flex min-h-0 w-full flex-1 rounded-t-2xl bg-canvas">
             <div
               aria-label="Conteúdo principal do POS"
               className={`mx-auto grid min-h-0 w-full flex-1 grid-cols-[53fr_47fr] p-2 ${MAX_POS_CONTENT_WIDTH}`}
@@ -549,7 +549,7 @@ export function POSLayout() {
                   selectedCategory={selectedProductCategory}
                 />
               </div>
-              <div className="flex min-h-0 min-w-0 flex-col gap-2 bg-muted px-2 pt-0">
+              <div className="flex min-h-0 min-w-0 flex-col gap-2 bg-canvas px-2 pt-0">
                 <div
                   className="grid min-h-0 min-w-0 flex-1 gap-2"
                   style={{ gridTemplateColumns: '60fr 40fr' }}

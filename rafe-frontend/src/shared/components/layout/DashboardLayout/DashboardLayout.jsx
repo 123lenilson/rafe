@@ -9,10 +9,10 @@ export function DashboardLayout() {
   return (
     <ClickSpark>
       <SidebarProvider 
-        className="bg-[#F5F5F5] h-screen overflow-hidden text-black"
+        className="bg-canvas h-screen overflow-hidden text-black"
         style={{ 
           "--sidebar-width": "14.375rem",
-          "--sidebar": "#F5F5F5",
+          "--sidebar": "var(--canvas)",
           "--sidebar-border": "transparent"
         }}
       >
